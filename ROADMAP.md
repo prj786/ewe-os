@@ -495,7 +495,29 @@ ported from Tauri to libewe belongs on a new computer.
 - [x] `noto-fonts` named in the layer's pacman run (ewe Web's `ttf-font`
       pulled in gnu-free-fonts)
 - [x] the dev mock answers every screen (`?mock&step=…&install=done|fail`)
-- [ ] QEMU pass of the whole flow with the CI-built ISO, and the demo VM
+- [x] **QEMU pass** (1920x1080) on the first test ISO (run 49262592863):
+      found the image had **no graphical installer** — ewe-installer links
+      WebKitGTK 4.1 and no ewe app pulls it since all of them moved to
+      libewe; added by hand to the live session to finish the pass, then
+      `webkit2gtk-4.1` in packages.x86_64 (helper-test guards it). The same
+      pass found: a username typed with the (optional) name empty was wiped
+      when the password was typed (0.18 had it too); every step opened at
+      the previous step's scroll position; Next moved 54px on Apps and
+      Install; chipass (a whole second password manager) came in as the
+      `org.freedesktop.secrets` provider — gnome-keyring is named now. On
+      the installed disk: ewe-safe, ewe-mobile, ewe-web, ewe-apps, ewe-mail,
+      ewe-settings, ewe-sync, komble-arch all there; no ewe-browser, no
+      gnu-free-fonts; `xdg-settings get default-web-browser` = ewe-web.desktop;
+      greeter → login → desktop; exactly the three picked plugins
+- [x] **The demo VM** (`~/vm/ewe-demo`, run 49273418900's ISO): the
+      installer starts by itself, no chipass anywhere, the whole flow again
+      (rail jumps back to Plugins and Time & place and forward to the
+      Summary; the time zone list without aliases) with seven plugins, then
+      the checks above on the installed disk, all seven plugins on; saved
+      as `demo` after the first sign-in. `reboot-disk --video` of that disk
+      (installed under virtio-vga) runs on virgl at 1920x1080 — the window
+      path's first run (docs/RECORDING.md)
+- [ ] the owner's look at the new installer, and a bare-metal install
 
 ## 1.0.0 — "Dolly" · the release
 
