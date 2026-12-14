@@ -1,13 +1,109 @@
 @import "tailwindcss";
-/* shadcn-svelte ships its registry variants (data-open / data-checked /
-   data-horizontal …) and its popover animations as two plain CSS packages.
-   Both are stylesheet-only — no JavaScript from them reaches the bundle. */
-@import "shadcn-svelte/tailwind.css";
-@import "tw-animate-css";
+/* The Ewe design system, version 3: the token layer and the component
+   classes, both authored in ewe/design/ and copied verbatim
+   (scripts/sync-design.sh holds the copies to the source) — the same frame
+   as Komble's and ewe Settings' Tauri apps had. Layered so that Tailwind's
+   own defaults sit below the tokens, and a utility on an element can still
+   adjust an ewe-* class (margins, widths), never the other way round.
+   Until 0.19 the installer wore the retired blue, Tailwind's zinc greys and
+   Ubuntu: the one ewe window that did not look like ewe. */
+@import "./tokens.css" layer(base);
+@import "./components.css" layer(components);
 
-/* Lucide 1.40.0 (ISC, vendored) — the DE's single icon language, the same
-   face and codepoints the shell loads; used via .icon spans with a literal
-   glyph codepoint. */
+/* ── Tailwind's theme IS the token set ──────────────────────────────────────
+   Every scale Tailwind generates utilities from is reset and re-pointed at a
+   token, so `p-2`, `text-sm`, `rounded-lg` or `text-dim` can only land on an
+   Ewe value; the default palette, type ramp, radii and shadows are gone.
+   Spacing steps are multiples of space-xs (4px): p-1 = space-xs, p-2 =
+   space-s, p-4 = space-md, p-8 = space-lg. Type: text-xs = caption (11),
+   text-sm = body (13), text-base = 15, text-lg = 18, text-xl = 22. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-fg: var(--text-primary);
+  --color-fg-2: var(--text-secondary);
+  --color-dim: var(--text-muted);
+  --color-disabled: var(--text-disabled);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-base: var(--surface-base);
+  --color-raised: var(--surface-raised);
+  --color-overlay: var(--surface-overlay);
+  --color-sunken: var(--surface-sunken);
+  --color-hover: var(--surface-hover);
+  --color-hairline: var(--border-subtle);
+  --color-strong: var(--border-strong);
+
+  --spacing: var(--space-xs);
+
+  --text-*: initial;
+  --text-xs: var(--font-size-xs);
+  --text-xs--line-height: var(--line-height-xs);
+  --text-sm: var(--font-size-md);
+  --text-sm--line-height: var(--line-height-md);
+  --text-base: var(--font-size-lg);
+  --text-base--line-height: var(--line-height-lg);
+  --text-lg: var(--font-size-xl);
+  --text-lg--line-height: var(--line-height-xl);
+  --text-xl: var(--font-size-2xl);
+  --text-xl--line-height: var(--line-height-2xl);
+
+  --radius-*: initial;
+  --radius-sm: var(--slight);
+  --radius-md: var(--secondary);
+  --radius-lg: var(--primary);
+  --radius-xl: var(--rounded);
+
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease-out);
+}
+
+/* ── ground ─────────────────────────────────────────────────────────────── */
+html,
+body,
+#app {
+  height: 100%;
+}
+:root {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+  background: var(--surface-base);
+  color: var(--text-primary);
+  /* Geist first (tokens.css); the Noto faces after it draw the scripts the
+     Language screen names in their own words, Source Han Sans the CJK ones */
+  font-family: var(--font-sans), "Noto Sans Armenian", "Noto Sans", "Source Han Sans", sans-serif;
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-md);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+  user-select: none;
+}
+input,
+textarea,
+pre {
+  user-select: text;
+}
+/* keyboard focus on anything the ewe-* classes do not cover: the same 1px
+   focus-ring, 1px outside the edge */
+:where(button, [role="button"], [role="checkbox"], [role="option"], [role="tab"], a, select, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--border-width-1);
+}
+
+/* Lucide 1.40.0 (ISC, vendored in assets/): the DE's one icon language, the
+   same face and codepoints the shell loads */
 @font-face {
   font-family: "lucide";
   src: url("./assets/Lucide.ttf") format("truetype");
@@ -15,195 +111,342 @@
   font-style: normal;
   font-display: block;
 }
-.icon {
-  font-family: "lucide";
-  font-style: normal;
-  line-height: 1;
-  display: inline-block;
-}
-
-/* Tailwind 4 keeps theme tokens in CSS rather than tailwind.config.js. */
-@theme {
-  --color-accent: var(--accent);
-  /* every script the Language screen names: Georgian, Arabic (joined — FreeMono
-     drew it unjoined in the DE before), Hebrew, Armenian, the rest of Noto;
-     CJK falls through to Source Han Sans by lang=. No system-ui: no family on Arch. */
-  --font-sans: Ubuntu, "Noto Sans Georgian", "Noto Sans Arabic UI", "Noto Sans Hebrew", "Noto Sans Armenian", "Noto Sans", Cantarell, sans-serif;
-}
-
-/* v4 opts into class-based dark mode explicitly. */
-@custom-variant dark (&:where(.dark, .dark *));
-
-:root {
-  --accent: #3584e4;
-  color-scheme: light;
-}
-.dark {
-  --accent: #62a0ea;
-  color-scheme: dark;
-}
-
-/* ── shadcn-svelte theme bridge ─────────────────────────────────────────────
-   shadcn's components are written against a fixed set of semantic CSS
-   variables. Instead of adopting shadcn's own palette — which would repaint
-   the whole app — every variable is re-pointed at tokens this design language
-   already owns: the Tailwind zinc scale for surfaces (so the Black Sheep
-   remap further down keeps working, untouched) and --accent for anything that
-   should carry the brand colour.
-
-   Two deliberate deviations from stock shadcn, both intentional:
-   • `accent` stays the BRAND accent. --color-accent is already bound to
-     var(--accent) in the @theme block above, so a highlighted menu row or
-     select item is painted in the brand colour rather than shadcn's neutral
-     grey — the same treatment the app gives a selected sidebar row.
-     --accent-foreground below is what sits on top of it.
-   • The Tailwind radius scale keeps its stock values. At --radius: 0.5rem
-     shadcn's --radius-{sm,md,lg,xl} arithmetic lands on exactly Tailwind's
-     defaults (0.25 / 0.375 / 0.5 / 0.75rem), so the tokens are a no-op today
-     and only start to bite if --radius is ever retuned.
-   -------------------------------------------------------------------------- */
-:root {
-  --background: var(--color-zinc-100);
-  --foreground: var(--color-zinc-900);
-  --card: #ffffff;
-  --card-foreground: var(--color-zinc-900);
-  --popover: #ffffff;
-  --popover-foreground: var(--color-zinc-900);
-  --primary: var(--accent);
-  --primary-foreground: #ffffff;
-  --secondary: var(--color-zinc-200);
-  --secondary-foreground: var(--color-zinc-900);
-  --muted: var(--color-zinc-200);
-  --muted-foreground: var(--color-zinc-500);
-  --accent-foreground: #ffffff;
-  --destructive: var(--color-red-600);
-  --destructive-foreground: #ffffff;
-  --border: var(--color-zinc-200);
-  --input: var(--color-zinc-300);
-  --ring: var(--accent);
-  --radius: 0.5rem;
-}
-.dark {
-  --background: var(--color-zinc-900);
-  --foreground: var(--color-zinc-100);
-  --card: var(--color-zinc-800);
-  --card-foreground: var(--color-zinc-100);
-  --popover: var(--color-zinc-800);
-  --popover-foreground: var(--color-zinc-100);
-  --primary: var(--accent);
-  --primary-foreground: #ffffff;
-  --secondary: var(--color-zinc-700);
-  --secondary-foreground: var(--color-zinc-100);
-  --muted: var(--color-zinc-700);
-  --muted-foreground: var(--color-zinc-400);
-  --accent-foreground: #ffffff;
-  --destructive: var(--color-red-600);
-  --destructive-foreground: #ffffff;
-  --border: var(--color-zinc-700);
-  --input: var(--color-zinc-600);
-  --ring: var(--accent);
-}
-
-/* `inline` so the utilities substitute the value rather than a second var
-   hop — that is what makes `bg-primary/50`-style opacity modifiers resolve. */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
-/* ── end shadcn-svelte theme bridge ────────────────────────────────────────*/
-
-html,
-body,
-#app {
-  height: 100%;
-}
-
-body {
-  @apply bg-zinc-100 text-zinc-900 antialiased dark:bg-zinc-900 dark:text-zinc-100;
-  font-family: var(--font-sans);
-  overscroll-behavior: none;
-  user-select: none;
-}
-input,
-textarea {
-  user-select: text;
-}
-/* native checkboxes wear the brand colour, like every ewe app */
-input[type="checkbox"] {
-  accent-color: var(--accent);
-}
-
-@utility btn {
-  @apply inline-flex select-none items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50;
-}
-@utility btn-primary {
-  @apply btn text-white;
-  background: var(--accent);
-  &:hover {
-    filter: brightness(1.08);
-  }
-}
-@utility btn-ghost {
-  @apply btn bg-zinc-200/70 hover:bg-zinc-300/70 dark:bg-zinc-700/60 dark:hover:bg-zinc-600/60;
-}
-@utility btn-danger {
-  @apply btn bg-red-600/90 text-white hover:bg-red-600;
-}
-@utility input {
-  @apply w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm outline-none dark:border-zinc-600 dark:bg-zinc-800;
-  &:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent);
-  }
-}
-@utility card {
-  @apply rounded-xl border border-zinc-200 bg-white dark:border-zinc-700/60 dark:bg-zinc-800/60;
-}
-@utility section-title {
-  @apply mb-2 mt-6 text-xs font-semibold uppercase tracking-wider text-zinc-500 first:mt-0 dark:text-zinc-400;
-}
-
-
-/* Black Sheep — the DE's absolute-black look. The shell varies only its five
-   neutral surface tokens (Theme.pitchBlack); the same is done here by
-   remapping the zinc scale the dark surfaces are built from (Tailwind v4
-   colors are plain CSS variables). Dark mode only. */
-.dark.blacksheep {
-  --color-zinc-900: #020202; /* app base */
-  --color-zinc-800: #101012; /* cards, inputs, inset panels */
-  --color-zinc-700: #1c1c1f; /* dividers, ghost buttons */
-  --color-zinc-600: #2a2a2e; /* hovers, strokes */
-}
 
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: var(--space-s);
+  height: var(--space-s);
 }
 ::-webkit-scrollbar-thumb {
-  @apply rounded-full bg-zinc-400/50 dark:bg-zinc-600/60;
+  background: var(--border-strong);
+  border-radius: var(--fully-rounded);
+  border: var(--border-width-2) solid transparent;
   background-clip: padding-box;
-  border: 2px solid transparent;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+@layer components {
+  /* ── icons: a Lucide glyph centred in an .ewe-icon box ────────────────────
+     The box is a size container, so the glyph always fills exactly the box
+     the component rules give it. (Until 0.19 a plain `.icon` span set
+     display: inline-block outside any layer, which beat Tailwind's `flex`
+     and left every tile's glyph in its top-left corner.) */
+  .ewe-glyph {
+    container-type: size;
+    display: inline-grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .ewe-glyph > i {
+    font-family: "lucide";
+    font-style: normal;
+    font-weight: normal;
+    font-size: 100cqh;
+    line-height: 1;
+  }
+
+  /* ── the window: rail + one raised pane, like ewe Settings ─────────────── */
+  .shell {
+    display: flex;
+    height: 100%;
+    background: var(--surface-base);
+  }
+  .shell .ewe-sidenav {
+    flex: none;
+    overflow-y: auto;
+    gap: var(--space-s);
+  }
+  .ewe-sidenav__logo {
+    display: inline-flex;
+    color: var(--text-primary);
+  }
+  .ewe-sidenav__logo > svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+  }
+  .ewe-navitem {
+    border: 0;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    font-family: inherit;
+  }
+  /* a step already answered: its check in the accent's text colour */
+  .ewe-navitem.is-done > .ewe-icon {
+    color: var(--accent-text);
+  }
+  .ewe-navitem.is-disabled {
+    cursor: default;
+  }
+  .ewe-sidenav__foot .note {
+    padding: 0 var(--space-s);
+  }
+  .pane {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    margin: var(--space-s) var(--space-s) var(--space-s) 0;
+    background: var(--surface-raised);
+    border: var(--border-width-1) solid var(--border-subtle);
+    border-radius: var(--rounded);
+    overflow: hidden;
+  }
+  .pane__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  /* one column, at most 640px, left-aligned in the pane like a Settings page;
+     the footer's buttons line up with its right edge */
+  .page {
+    box-sizing: border-box;
+    max-width: calc(var(--panel-lg) + 2 * var(--space-lg) + var(--space-md));
+    padding: var(--space-lg) var(--space-lg) var(--space-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+  .page--wide {
+    max-width: calc(var(--panel-lg) + 6 * var(--space-lg));
+  }
+  .page__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+  .page__title {
+    margin: 0;
+    font-size: var(--font-size-2xl);
+    line-height: var(--line-height-2xl);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text-primary);
+  }
+  .page__desc {
+    margin: 0;
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-lg);
+    color: var(--text-secondary);
+  }
+  .foot {
+    flex: none;
+    border-top: var(--border-width-1) solid var(--border-subtle);
+  }
+  .foot__row {
+    box-sizing: border-box;
+    max-width: calc(var(--panel-lg) + 2 * var(--space-lg) + var(--space-md));
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    padding: calc(var(--space-s) + var(--space-xs)) var(--space-lg);
+  }
+  .foot__row--wide {
+    max-width: calc(var(--panel-lg) + 6 * var(--space-lg));
+  }
+  .foot__hint {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--font-size-s);
+    line-height: var(--line-height-s);
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  /* a group: overline header, 8px, then its well */
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+  }
+  .ewe-section__title--overline {
+    margin: 0;
+  }
+  /* explanatory text under a group */
+  .note {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-xs);
+    color: var(--text-muted);
+  }
+  .ewe-list > .ewe-row + .ewe-row {
+    margin-top: var(--space-xxs);
+  }
+  /* a row's text may wrap where the design's rows truncate: the installer's
+     descriptions are the only explanation a plugin or an app gets */
+  .ewe-row__desc--wrap,
+  .ewe-choice__desc {
+    white-space: normal;
+    overflow: visible;
+  }
+  button.ewe-row,
+  button.ewe-choice {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
+  button.ewe-choice {
+    border: var(--border-width-1) solid var(--border-subtle);
+    background: var(--surface-raised);
+  }
+  .ewe-choice {
+    padding: calc(var(--space-s) + var(--space-xs));
+  }
+  .ewe-choice__title {
+    font-size: var(--font-size-md);
+    line-height: var(--line-height-md);
+  }
+  .ewe-choice__desc {
+    font-size: var(--font-size-s);
+    line-height: var(--line-height-s);
+  }
+  .ewe-choice__icon {
+    width: var(--control-lg);
+    height: var(--control-lg);
+  }
+  .ewe-choice__icon .ewe-icon {
+    width: var(--icon-md);
+    height: var(--icon-md);
+  }
+  /* the selected choice keeps its tile neutral: the accent is the check box
+     and the outline, not a yellow block (little colour) */
+  .ewe-choice.is-selected .ewe-choice__icon {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+  .ewe-choice.is-selected {
+    box-shadow: none;
+  }
+  .ewe-check__box > .ewe-icon {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
+  .ewe-check {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
+
+  /* a native <select> or <input> that is an .ewe-input box */
+  input.ewe-input,
+  select.ewe-input {
+    font: inherit;
+    font-size: var(--font-size-md);
+    color: var(--text-primary);
+    width: 100%;
+  }
+  input.ewe-input:focus,
+  select.ewe-input:focus {
+    border-color: var(--focus-ring);
+    outline: none;
+  }
+  select.ewe-input {
+    appearance: none;
+    cursor: pointer;
+    padding-right: calc(var(--space-s) + var(--icon-md) + var(--space-xs));
+    background-image: none;
+  }
+  .select-wrap {
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+  .select-wrap > .ewe-icon {
+    position: absolute;
+    right: var(--space-s);
+    top: 50%;
+    transform: translateY(-50%);
+    width: var(--icon-md);
+    height: var(--icon-md);
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+  /* an .ewe-input box holding a real <input>: the box draws, the input types */
+  .ewe-input > input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--text-primary);
+    outline: none;
+  }
+  .ewe-input > input::placeholder {
+    color: var(--text-muted);
+  }
+  .ewe-field > .ewe-field__helper {
+    min-height: var(--line-height-xs);
+  }
+  .ewe-btn,
+  .ewe-iconbtn,
+  .ewe-tag {
+    font-family: inherit;
+  }
+  .ewe-link {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    font-weight: var(--font-weight-medium);
+  }
+  .ewe-kv {
+    margin: 0;
+  }
+  .ewe-kv > dd {
+    flex-wrap: wrap;
+  }
+  /* a key–value list in a well (the Summary, a backup): one unbroken line
+     between the rows, the keys in their own column */
+  .ewe-kv.ewe-list {
+    padding: var(--space-xs) var(--space-md);
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .ewe-kv.ewe-list > dt,
+  .ewe-kv.ewe-list > dd {
+    padding: var(--space-s) 0;
+  }
+  .ewe-kv.ewe-list > dt {
+    padding-right: var(--space-lg);
+  }
+
+  /* Below 720px of window width the rail collapses to its icons (the Side
+     navigation card's rule), so the step keeps its room */
+  @media (max-width: 720px) {
+    .shell .ewe-sidenav {
+      width: var(--control-2xl);
+      padding-inline: var(--space-xs);
+    }
+    .ewe-sidenav__name,
+    .ewe-navitem__label,
+    .ewe-sidenav__foot .note {
+      display: none;
+    }
+    .ewe-sidenav__brand,
+    .ewe-navitem {
+      justify-content: center;
+      padding-inline: 0;
+    }
+    .page,
+    .foot__row {
+      padding-inline: var(--space-md);
+    }
+  }
+}
+
+@layer components {
+  .ewe-icon--xs {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+  }
 }

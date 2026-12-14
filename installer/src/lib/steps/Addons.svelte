@@ -7,7 +7,9 @@
   // at the end of the run, each one best-effort, so a failing plugin can
   // never fail the OS install.
   import { choices, addonsCatalog } from "../state.js";
-  import { glyphFor, groupAddons, GLYPH_CHECK, DOCK_ID, DOCK_HINT } from "../addons.js";
+  import { glyphFor, groupAddons, DOCK_ID, DOCK_HINT } from "../addons.js";
+  import Icon from "../Icon.svelte";
+  import { G } from "../glyphs.js";
 
   $: groups = groupAddons($addonsCatalog || []);
   $: picked = new Set($choices.addons);
@@ -20,45 +22,55 @@
   }
 </script>
 
-<h1 class="mb-1 text-2xl font-bold tracking-tight">Plugins</h1>
-<p class="mb-6 max-w-xl text-sm text-zinc-400">
-  {#if $choices.fromAccount.length}
-    The plugins you had on “{$choices.account?.backup?.machine || "your other computer"}” are already picked. Turn on any
-    others you want, or turn one off; the rest is one click away in Komble → Plugins.
-  {:else}
-    A few extras ship with ewe — the dock, music, Places, your phone, mail, Cast to TV and more.
-    None is installed until you pick it. Choose what you want now; the rest is one click away in Komble → Plugins.
-  {/if}
-</p>
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Plugins</h1>
+    <p class="page__desc">
+      {#if $choices.fromAccount.length}
+        The plugins you had on “{$choices.account?.backup?.machine || "your other computer"}” are already picked. Turn on any
+        others you want, or turn one off; the rest is one click away in Komble → Plugins.
+      {:else}
+        Extras that ship with ewe: the dock, music, Places, your phone, mail, Cast to TV and more. None is turned on until
+        you pick it. Choose what you want now; the rest is one click away in Komble → Plugins.
+      {/if}
+    </p>
+  </header>
 
-<div class="max-w-xl">
   {#each groups as g (g.category)}
-    <div class="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-zinc-500 first:mt-0">{g.category}</div>
-    {#each g.items as a (a.id)}
-      <button class="mb-2 flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors
-                     {picked.has(a.id) ? 'border-[var(--accent)] bg-zinc-800/60' : 'border-zinc-700/60 hover:bg-zinc-800/60'}"
-              role="checkbox" aria-checked={picked.has(a.id)} onclick={() => toggle(a.id)}>
-        <span class="icon flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-zinc-800 text-[20px] text-zinc-200">{glyphFor(a.icon)}</span>
-        <span class="min-w-0 flex-1">
-          <span class="block text-sm font-medium">{a.name || a.id}</span>
-          <span class="block truncate text-xs text-zinc-500">{a.description || ""}</span>
-          {#if $choices.fromAccount.includes(a.id)}
-            <span class="block text-xs" style="color: var(--accent)">From your account</span>
-          {:else if a.id === DOCK_ID}
-            <span class="block text-xs" style="color: var(--accent)">{DOCK_HINT}</span>
-          {/if}
-        </span>
-        <!-- the checkbox: a bordered box that fills with the accent + a Lucide tick -->
-        <span class="icon flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[14px] text-white transition-colors"
-              style={picked.has(a.id) ? "background: var(--accent); border-color: var(--accent)" : "border-color: var(--color-zinc-500)"}>
-          {picked.has(a.id) ? String.fromCodePoint(GLYPH_CHECK) : ""}
-        </span>
-      </button>
-    {/each}
+    <div class="group">
+      <h2 class="ewe-section__title ewe-section__title--overline">{g.category}</h2>
+      {#each g.items as a (a.id)}
+        {@const on = picked.has(a.id)}
+        <button class="ewe-choice {on ? 'is-selected' : ''}" role="checkbox" aria-checked={on} onclick={() => toggle(a.id)}>
+          <span class="ewe-choice__icon"><span class="ewe-icon ewe-glyph" aria-hidden="true"><i>{glyphFor(a.icon)}</i></span></span>
+          <span class="ewe-choice__text">
+            <span class="ewe-choice__title">{a.name || a.id}</span>
+            <span class="ewe-choice__desc">{a.description || ""}</span>
+            {#if $choices.fromAccount.includes(a.id)}
+              <span class="hint">From your account</span>
+            {:else if a.id === DOCK_ID}
+              <span class="hint">{DOCK_HINT}</span>
+            {/if}
+          </span>
+          <span class="ewe-check {on ? 'is-checked' : ''}" aria-hidden="true">
+            <span class="ewe-check__box">{#if on}<Icon cp={G.check} size="xs" />{/if}</span>
+          </span>
+        </button>
+      {/each}
+    </div>
   {/each}
+
+  <p class="note">
+    {$choices.addons.length === 0 ? "Nothing picked." : `${$choices.addons.length} picked.`}
+    You can add or remove these any time in Komble → Plugins.
+  </p>
 </div>
 
-<p class="mt-4 max-w-xl text-xs text-zinc-500">
-  {$choices.addons.length === 0 ? "Nothing selected." : `${$choices.addons.length} selected.`}
-  You can add or remove these any time in Komble → Plugins.
-</p>
+<style>
+  .hint {
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--accent-text);
+  }
+</style>

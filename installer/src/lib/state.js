@@ -50,6 +50,14 @@ export const choices = writable({
 
 export const step = writable(0);
 
+// The furthest step reached: the rail takes you back to any step up to it
+// (and forward again, as long as every step on the way still holds).
+export const reached = writable(0);
+
+// The Install screen's run, whose buttons live in the window's footer:
+// status idle | running | done | failed; touched = a verb wrote to the disk.
+export const run = writable({ status: "idle", touched: false, error: "", offline: false });
+
 // What the Language and Keyboard screens offer, read once from the live
 // system: locale rows (`languages`), xkb layouts + variants with their
 // languages (`keyboard_db`), ewe-ime's input methods (`ime_catalog`).

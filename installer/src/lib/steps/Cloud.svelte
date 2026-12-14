@@ -9,19 +9,10 @@
   // (pre-picked on the next screen; you can still change them). Skipping is
   // a fine answer: the desktop signs in any time.
   import { onMount, onDestroy } from "svelte";
-  import { invoke as tauriInvoke } from "@tauri-apps/api/core";
-  import { listen } from "@tauri-apps/api/event";
+  import { call, listen, params, isMock as mock } from "../backend.js";
   import { choices, addonsCatalog } from "../state.js";
-
-  const params = new URLSearchParams(location.search);
-  const mock = params.has("mock") && !("__TAURI_INTERNALS__" in window);
-  async function call(cmd, args = {}) {
-    if (mock) {
-      const { mockCloud } = await import("../mock.js");
-      return mockCloud(cmd, args, params);
-    }
-    return tauriInvoke(cmd, args);
-  }
+  import Icon from "../Icon.svelte";
+  import { G } from "../glyphs.js";
 
   let server = $choices.account?.server || "";
   let user = "";
@@ -111,106 +102,143 @@
   $: fromNames = $choices.fromAccount.map((id) => ($addonsCatalog || []).find((a) => a.id === id)?.name || id);
 </script>
 
-<h1 class="mb-1 text-2xl font-bold tracking-tight">Your ewe account</h1>
-<p class="mb-6 max-w-xl text-sm text-zinc-400">
-  Sign in to your own Nextcloud and this computer starts with everything from your account: your settings and look,
-  your folders, your browser and the plugins you use. Or press Next to skip — you can sign in from the desktop any time.
-</p>
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Your ewe account</h1>
+    <p class="page__desc">
+      Sign in to your own Nextcloud and this computer starts with everything from your account: your settings and look,
+      your folders, your browser and the plugins you use. Or press Next to skip; you can sign in from the desktop any time.
+    </p>
+  </header>
 
-{#if !acct}
-  <div class="max-w-xl">
-    <form class="flex flex-col gap-3" onsubmit={(e) => { e.preventDefault(); if (!$choices.signingIn) signIn(false); }}>
-      <label class="block">
-        <span class="mb-1 block text-sm text-zinc-300">Your Nextcloud</span>
-        <input id="srv" class="input w-80" bind:value={server} placeholder="cloud.example.org" autocomplete="url"
+  {#if !acct}
+    <form class="form" onsubmit={(e) => { e.preventDefault(); if (!$choices.signingIn) signIn(false); }}>
+      <div class="ewe-field">
+        <label class="ewe-field__label" for="srv">Your Nextcloud</label>
+        <input id="srv" class="ewe-input ewe-input--lg" bind:value={server} placeholder="cloud.example.org" autocomplete="url"
+               autocapitalize="off" spellcheck="false" disabled={$choices.signingIn} />
+      </div>
+      <div class="ewe-field">
+        <label class="ewe-field__label" for="cu">Username or email</label>
+        <input id="cu" class="ewe-input ewe-input--lg" bind:value={user} autocomplete="username" autocapitalize="off" spellcheck="false"
                disabled={$choices.signingIn} />
-      </label>
-      <label class="block">
-        <span class="mb-1 block text-sm text-zinc-300">Username or email</span>
-        <input class="input w-80" bind:value={user} autocomplete="username" autocapitalize="off" spellcheck="false"
+      </div>
+      <div class="ewe-field">
+        <label class="ewe-field__label" for="cp">Password</label>
+        <input id="cp" class="ewe-input ewe-input--lg" type="password" bind:value={password} autocomplete="current-password"
                disabled={$choices.signingIn} />
-      </label>
-      <label class="block">
-        <span class="mb-1 block text-sm text-zinc-300">Password</span>
-        <input class="input w-80" type="password" bind:value={password} autocomplete="current-password"
-               disabled={$choices.signingIn} />
-      </label>
-      <div class="flex flex-wrap items-center gap-4">
+      </div>
+      <div class="actions">
         {#if $choices.signingIn && !viaBrowser}
-          <button class="btn-primary px-5" type="button" disabled>Signing in…</button>
+          <button class="ewe-btn ewe-btn--primary ewe-btn--lg" type="button" disabled><span class="ewe-spinner ewe-spinner--sm ewe-spinner--neutral"></span>Signing in…</button>
         {:else if $choices.signingIn}
-          <button class="btn-ghost" type="button" onclick={() => call("cloud_cancel")}>Cancel</button>
+          <button class="ewe-btn ewe-btn--secondary ewe-btn--lg" type="button" onclick={() => call("cloud_cancel")}>Cancel</button>
         {:else}
-          <button class="btn-primary px-5" type="submit">Sign in</button>
-          <button class="text-sm underline" type="button" style="color: var(--accent)"
-                  class:font-semibold={browserHint} onclick={() => signIn(true)}
+          <button class="ewe-btn ewe-btn--primary ewe-btn--lg" type="submit">Sign in</button>
+          <button class="ewe-link" class:strong={browserHint} type="button" onclick={() => signIn(true)}
                   title="For accounts with two-step verification or single sign-on">Sign in with the browser instead</button>
         {/if}
       </div>
+      {#if $choices.signingIn && viaBrowser}
+        <div class="ewe-alert ewe-alert--info" role="status">
+          <span class="ewe-spinner ewe-spinner--sm"></span>
+          <div class="ewe-alert__body">
+            <span class="ewe-alert__title">Waiting for the browser</span>
+            <span class="ewe-alert__desc">Finish signing in on your server's page, then come back here.</span>
+            {#if url}
+              <div class="ewe-alert__actions"><button class="ewe-link" type="button" onclick={() => navigator.clipboard.writeText(url)}>Copy the sign-in link</button></div>
+            {/if}
+          </div>
+        </div>
+      {/if}
+      {#if error}
+        <div class="ewe-alert ewe-alert--danger" role="alert">
+          <Icon cp={G.alert} />
+          <div class="ewe-alert__body"><span class="ewe-alert__desc">{error}</span></div>
+        </div>
+      {/if}
+      <p class="note">
+        Your password goes to your server once; the server gives this computer its own app password, which you can
+        revoke in Nextcloud → Settings → Security. The password itself is never kept.
+      </p>
     </form>
-    {#if $choices.signingIn && viaBrowser}
-      <p class="mt-3 text-sm text-zinc-400">Waiting for the browser… Finish signing in on your server’s page, then come back here.</p>
-      {#if url}
-        <button class="mt-1 text-sm underline" style="color: var(--accent)" onclick={() => navigator.clipboard.writeText(url)}>Copy the sign-in link</button>
-      {/if}
-    {/if}
-    {#if error}
-      <p class="mt-3 text-sm text-red-400">{error}</p>
-    {/if}
-    <p class="mt-6 text-xs text-zinc-500">
-      Your password goes to your server once; the server gives this computer its own app password, which you can
-      revoke in Nextcloud → Settings → Security. The password itself is never kept.
-    </p>
-  </div>
-{:else}
-  <div class="card max-w-xl p-4">
-    <div class="flex items-center gap-3">
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white"
-            style="background: var(--accent)">{(acct.name || acct.login || "?").slice(0, 1).toUpperCase()}</span>
-      <span class="min-w-0 flex-1">
-        <span class="block text-sm font-medium">{acct.name || acct.login}</span>
-        <span class="block truncate text-xs text-zinc-500">{acct.login} on {host}</span>
-      </span>
-      <button class="btn-ghost text-xs" onclick={signOut}>Use another account</button>
-    </div>
-  </div>
-
-  <div class="mt-4 max-w-xl">
-    {#if reading}
-      <p class="text-sm text-zinc-400">Reading what your account holds…</p>
-    {:else if b?.exists}
-      <p class="mb-3 text-sm text-zinc-300">
-        Your account has a backup from <span class="font-medium">“{b.machine || "your other computer"}”</span>{when ? `, saved ${when}` : ""}.
-      </p>
-      <ul class="mb-4 space-y-1.5 text-sm text-zinc-400">
-        <li><span class="text-zinc-200">Settings and look</span> — theme, bar, displays, keyboard, shortcuts</li>
-        {#if b.folders?.length}
-          <li><span class="text-zinc-200">{b.folders.length} folder{b.folders.length === 1 ? "" : "s"}</span> — {b.folders.join(", ")}; they come down after the first start</li>
-        {/if}
-        {#if b.apps}
-          <li><span class="text-zinc-200">{b.apps} app{b.apps === 1 ? "" : "s"}</span> — waiting in Komble; nothing installs by itself</li>
-        {/if}
-        {#if fromNames.length}
-          <li><span class="text-zinc-200">{fromNames.length} plugin{fromNames.length === 1 ? "" : "s"}</span> — {fromNames.join(", ")}; picked on the next screen</li>
-        {/if}
-        <li><span class="text-zinc-200">Your browser</span> — bookmarks, history and open tabs, as soon as it starts</li>
-      </ul>
-      <button class="flex items-center gap-3 text-left text-sm" role="checkbox" aria-checked={acct.restore}
-              onclick={() => ($choices.account = { ...acct, restore: !acct.restore })}>
-        <span class="icon flex h-5 w-5 shrink-0 items-center justify-center rounded-md border text-[14px] text-white"
-              style={acct.restore ? "background: var(--accent); border-color: var(--accent)" : "border-color: var(--color-zinc-500)"}>
-          {acct.restore ? String.fromCodePoint(0xe06c) : ""}
+  {:else}
+    <div class="ewe-list">
+      <div class="ewe-row ewe-row--tall">
+        <span class="ewe-avatar">{(acct.name || acct.login || "?").slice(0, 1).toUpperCase()}</span>
+        <span class="ewe-row__text">
+          <span class="ewe-row__title">{acct.name || acct.login}</span>
+          <span class="ewe-row__desc">{acct.login} on {host}</span>
         </span>
-        <span>Bring all of it to this computer</span>
-      </button>
-      {#if !acct.restore}
-        <p class="mt-2 text-xs text-zinc-500">This computer starts fresh but signed in; the desktop can still restore later.</p>
-      {/if}
+        <span class="ewe-row__trail">
+          <button class="ewe-btn ewe-btn--secondary ewe-btn--sm" onclick={signOut}>Use another account</button>
+        </span>
+      </div>
+    </div>
+
+    {#if reading}
+      <p class="ewe-row__desc reading"><span class="ewe-spinner ewe-spinner--sm"></span>Reading what your account holds…</p>
+    {:else if b?.exists}
+      <div class="group">
+        <h2 class="ewe-section__title ewe-section__title--overline">
+          From “{b.machine || "your other computer"}”{when ? `, saved ${when}` : ""}
+        </h2>
+        <dl class="ewe-kv ewe-list backup">
+          <dt>Settings and look</dt><dd>theme, bar, displays, keyboard, shortcuts</dd>
+          {#if b.folders?.length}
+            <dt>{b.folders.length} folder{b.folders.length === 1 ? "" : "s"}</dt><dd>{b.folders.join(", ")} — they come down after the first start</dd>
+          {/if}
+          {#if b.apps}
+            <dt>{b.apps} app{b.apps === 1 ? "" : "s"}</dt><dd>waiting in Komble; nothing installs by itself</dd>
+          {/if}
+          {#if fromNames.length}
+            <dt>{fromNames.length} plugin{fromNames.length === 1 ? "" : "s"}</dt><dd>{fromNames.join(", ")} — picked on the next screen</dd>
+          {/if}
+          <dt>Your browser</dt><dd>bookmarks, history and open tabs, as soon as ewe Web starts</dd>
+        </dl>
+        <button class="ewe-check {acct.restore ? 'is-checked' : ''}" role="checkbox" aria-checked={acct.restore}
+                onclick={() => ($choices.account = { ...acct, restore: !acct.restore })}>
+          <span class="ewe-check__box">{#if acct.restore}<Icon cp={G.check} size="xs" />{/if}</span>
+          <span class="ewe-check__text">
+            <span class="ewe-check__label">Bring all of it to this computer</span>
+            {#if !acct.restore}<span class="ewe-check__desc">This computer starts fresh but signed in; the desktop can still restore later.</span>{/if}
+          </span>
+        </button>
+      </div>
     {:else}
-      <p class="text-sm text-zinc-400">
-        {b?.error ? `Couldn’t read your account (${b.error}). ` : "Your account has no backup yet. "}This computer
-        starts signed in; its settings become your backup.
-      </p>
+      <div class="ewe-alert {b?.error ? 'ewe-alert--warning' : ''}" role="status">
+        <Icon cp={b?.error ? G.warning : G.info} />
+        <div class="ewe-alert__body">
+          <span class="ewe-alert__desc">
+            {b?.error ? `Couldn’t read your account (${b.error}). ` : "Your account has no backup yet. "}This computer
+            starts signed in, and its settings become your backup.
+          </span>
+        </div>
+      </div>
     {/if}
-  </div>
-{/if}
+  {/if}
+</div>
+
+<style>
+  .form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    max-width: calc(var(--panel-md) + var(--space-lg));
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+  }
+  .strong {
+    text-decoration: underline;
+  }
+  .reading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    white-space: normal;
+  }
+</style>
