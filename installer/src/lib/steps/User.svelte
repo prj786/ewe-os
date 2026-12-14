@@ -20,8 +20,17 @@
   let show = false;   // the passwords in plain text
   let first;
 
+  // Only the name BECOMING empty hands the username back to the suggestion:
+  // "the name is empty" as a standing rule (0.18 had it too) re-ran on every
+  // keystroke anywhere on the screen, so with no name — the name is optional
+  // — a typed username was wiped as soon as the password was typed (0.19
+  // QEMU pass).
+  let lastName = $choices.realName;
+  $: if ($choices.realName !== lastName) {
+    if ($choices.realName === "") $choices.usernameTouched = false;
+    lastName = $choices.realName;
+  }
   $: if (!$choices.usernameTouched) $choices.username = deriveUsername($choices.realName);
-  $: if ($choices.realName === "" && $choices.usernameTouched) $choices.usernameTouched = false;
   function onUsernameInput(e) {
     $choices.usernameTouched = true;
     $choices.username = cleanUsername(e.currentTarget.value);
