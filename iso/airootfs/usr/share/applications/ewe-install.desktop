@@ -5,6 +5,10 @@ Comment=Install the ewe desktop onto this machine (guided)
 # \" escape (Quickshell rejected the old line as an illegal escape sequence).
 Exec=sh -c "command -v ewe-installer >/dev/null && exec ewe-installer; exec kitty --title Install-ewe -e /usr/local/bin/ewe-install"
 Icon=/usr/share/ewe/system/branding/ewe-logo-dark.png
+# the graphical installer's window (Wayland app_id): the dock and the
+# switcher find this entry, and its icon, by it — without it the running
+# installer wore a fallback gear in the dock (0.19 hunt)
+StartupWMClass=ewe-installer
 Terminal=false
 Type=Application
 Categories=System;
