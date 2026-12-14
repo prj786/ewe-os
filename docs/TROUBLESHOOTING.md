@@ -42,6 +42,12 @@ it runs. This one is for the ISO, the installer and the first boots.
 
 ## The installer
 
+- **The live desktop is empty: no installer window** — on a 0.19 build
+  without `webkit2gtk-4.1` in `packages.x86_64` the installer dies at start
+  (`ewe-installer` on tty3 says "cannot open libwebkit2gtk-4.1.so.0"): it is
+  a Tauri app, and since every ewe app moved to libewe nothing else brings
+  WebKitGTK. The terminal installer works: `ewe-install` on tty3.
+
 - **"No disk"** — the disk list shows whole disks only. An NVMe drive
   appears as `nvme0n1`; USB sticks are hidden, and since 0.19 so is the
   disk the live system booted from, even a USB SSD that calls itself fixed

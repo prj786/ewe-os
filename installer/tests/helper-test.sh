@@ -64,6 +64,15 @@ check_n() { if [ "$(base_packages "$1" | wc -l)" = "$2" ]; then ok "base_package
 check_n btrfs 6
 check_n ext4 5
 
+# the live ISO carries what ewe-installer itself needs to start: WebKitGTK
+# 4.1 is named in packages.x86_64 (no ewe app depends on it since they all
+# moved to libewe — the first 0.19 test ISO had none and no installer)
+if grep -qx 'webkit2gtk-4.1' "$here/../iso/packages.x86_64"; then
+    ok "packages.x86_64 names webkit2gtk-4.1, the installer's engine"
+else
+    bad "packages.x86_64 lacks webkit2gtk-4.1: ewe-installer cannot start on the ISO"
+fi
+
 # a fake target: systemd's map + a few kbd keymaps
 MNT="$(mktemp -d)"
 trap 'rm -rf "$MNT"' EXIT
