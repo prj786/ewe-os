@@ -5,9 +5,14 @@ you can record. One script: `scripts/vm.sh`.
 
 **Do one unrecorded pass first.** The window path (`--video`: QEMU's GTK
 display, guest GL through `virtio-vga-gl`) was written on a machine whose QEMU
-could not open a window, so it has never been run. What was run: every refusal
-below, the VM itself headless on the standard VGA at 1920x1080 (boot menu,
-splash, live desktop, the guest-agent pin), the disk, `save` / `restore`.
+could not open a window. It has run once since (2026-12-14, the 0.19 demo VM,
+`reboot-disk --video` of a disk installed headless under `virtio-vga`): virgl
+on, the guest's mode 1920x1080 once the window rule below held the window at
+that size (without it the window tiled to 784x872 and the guest took that),
+the greeter and the desktop up. Two things it taught: `vm.sh shot` answers
+"no surface" under `--video` (QMP cannot read a GL scanout) — check the guest
+with `vm.sh ga` instead; and the install itself is easier headless, then
+`--video` only for the take.
 
 ## 1 · Once: the QEMU pieces Arch ships apart
 

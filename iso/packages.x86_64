@@ -112,6 +112,12 @@ zsh
 
 # the ewe desktop (pulls the full DE: Hyprland, Quickshell, Komble, ewe-settings, …)
 ewe
+# the graphical installer's engine: ewe-installer is a Tauri app and links
+# WebKitGTK 4.1. It used to arrive as a dependency of ewe's own Tauri apps;
+# since every one of them moved to libewe (ewe 0.57) nothing in ewe's tree
+# pulls it, and the 0.19 test ISO's installer died at start ("cannot open
+# libwebkit2gtk-4.1.so.0") — the live session showed an empty desktop
+webkit2gtk-4.1
 # the installer's Language screen names every language in its own script
 # (ქართული, 日本語, العربية, हिन्दी …): Noto covers every non-CJK script glibc
 # has a locale for, Source Han Sans the CJK ones. ewe depends on all three
@@ -128,3 +134,7 @@ pipewire-jack
 # no GPU driver on NVIDIA, which is why nvidia-open used to ride along). Mesa's
 # CPU Vulkan claims it; nouveau / i915 / xe / amdgpu drive the live desktop.
 vulkan-swrast
+# explicit for the same reason: qtkeychain (Nextcloud's client) wants an
+# `org.freedesktop.secrets`, and unclaimed pacman picked chipass, a whole
+# second password manager, beside the gnome-keyring ewe depends on (0.19)
+gnome-keyring

@@ -18,7 +18,9 @@ session and installed systems roll forward with plain `pacman -Syu`.
   plymouth splash). The live user — and only the live user — also gets the
   **Dock plugin**, so *Install ewe* has a dock to be pinned in (since ewe
   0.25 a fresh account has no dock; `ewe-live-deploy`). A root rescue
-  console lives on tty3 (Ctrl+Alt+F3); tty1 belongs to the greeter.
+  console lives on tty3 (Ctrl+Alt+F3); tty1 belongs to the greeter. The
+  browser is **ewe Web** (Firefox's engine in ewe's window), the default
+  since ewe 0.54; the old Electron browser is in no image since 0.19.
 - **`ewe-installer`** — the graphical installer (Tauri; RFC-003 in
   `docs/`): **language** (by its own name; it fills in the rest), keyboard,
   network, time & place (with the formats), disk, your login, **your ewe
@@ -27,10 +29,14 @@ session and installed systems roll forward with plain `pacman -Syu`.
   a–z), formats, a spelling dictionary when Arch has one and, for Chinese,
   Japanese, Korean, Vietnamese and the Indic languages, an input method
   (fcitx5, Ctrl+Space) — all changeable, all installed in one pacman run
-  and saved through `ewe-conf` as the new user. The Apps screen offers
-  Komble's curated list: repo apps install with the system, AUR and
-  AppImage picks wait in Komble (`~/.local/state/ewe/install-picks.json`,
-  *For you*) — nothing is built from the AUR in the installer. *Your ewe account* is sign in or
+  and saved through `ewe-conf` as the new user. **Every install comes with
+  all of ewe's own apps** (0.19): ewe Web, ewe Files, ewe Player, ewe
+  Viewer, ewe Mail, ewe Safe, ewe Mobile, ewe Sync, ewe Settings and
+  Komble — the Apps screen names them in one line; nothing to tick. The
+  Apps screen then offers Komble's curated list: repo apps install with the
+  system, AUR and AppImage picks wait in Komble
+  (`~/.local/state/ewe/install-picks.json`, *For you*) — nothing is built
+  from the AUR in the installer. *Your ewe account* is sign in or
   skip: signed in to your Nextcloud, the new computer starts signed in (the
   app password goes into the new login keyring) and, when the account holds
   a backup, with everything from it — settings, the folders to sync, the
@@ -42,7 +48,10 @@ session and installed systems roll forward with plain `pacman -Syu`.
   installed for the new account at the end of the run, each one best-effort.
 - **`ewe-install`** — the same install from a terminal (rescue/headless):
   archinstall handles disks, locale, users and bootloader; the wrapper then
-  layers the `[ewe]` repo, the `ewe` package, the greeter stack (greetd →
+  layers the `[ewe]` repo, the `ewe` package with `ewe-safe` and
+  `ewe-mobile` beside it (`EWE_PACKAGES`, the one list both installers
+  install from — the `ewe` package itself does not depend on those two, so
+  machines that left them out never get them by an upgrade), the greeter stack (greetd →
   cage → Quickshell greeter), the per-user deploy for every created account
   and the plugins (`--addons ewe.dock,ewe.media`, or the prompt). The
   installed machine boots to the graphical greeter with the desktop ready.
@@ -75,8 +84,11 @@ uses), and greetd + the live user service are enabled on top.
 | [komble-arch](https://github.com/prj786/komble-arch) | Komble — the software manager |
 | [ewe-settings](https://github.com/prj786/ewe-settings) | ewe Settings — the settings app |
 | [ewe-sync](https://github.com/prj786/ewe-sync) | ewe Sync — your account: your Nextcloud, sync, folders |
-| [ewe-browser](https://github.com/prj786/ewe-browser) | ewe Browser — the desktop's browser |
-| [ewe-safe](https://github.com/prj786/ewe-safe) | ewe Safe — ewe's password manager (opt-in, with the ewe Safe plugin) |
+| [ewe-web](https://github.com/prj786/ewe-web) | ewe Web — the desktop's browser: Firefox's engine in ewe's window |
+| [ewe-apps](https://github.com/prj786/ewe-apps) | ewe Files, ewe Player and ewe Viewer |
+| [ewe-mail](https://github.com/prj786/ewe-mail) | ewe Mail — your mail, Gmail and any other account |
+| [ewe-safe](https://github.com/prj786/ewe-safe) | ewe Safe — ewe's password manager (on every new install; its bar plugin is opt-in) |
+| [ewe-mobile](https://github.com/prj786/ewe-mobile) | ewe Mobile — your phone on this computer (on every new install; the Phone plugin is opt-in) |
 | [ewe-companion](https://github.com/prj786/ewe-companion) | Shaun — the desktop companion (opt-in, with the Shaun plugin) |
 | [ewe-cast](https://github.com/prj786/ewe-cast) | ewe Cast — casting to a TV (the Cast to TV plugin's engine) |
 | [ewe-repo](https://github.com/prj786/ewe-repo) | the `[ewe]` pacman repository |

@@ -112,6 +112,23 @@ fn helper_error(tail: &[String], code: Option<i32>) -> String {
 
 // ── read-only probes ─────────────────────────────────────────────────────────
 
+/// The whole disk archiso booted from (its bootmnt's source, "sdb" for
+/// /dev/sdb1 or a whole-disk /dev/sdb), or None — a CD or a copy in RAM.
+async fn boot_disk() -> Option<String> {
+    let out = Command::new("findmnt")
+        .args(["-n", "-o", "SOURCE", "/run/archiso/bootmnt"])
+        .output()
+        .await
+        .ok()?;
+    let src = String::from_utf8(out.stdout).ok()?.trim().to_string();
+    if !src.starts_with("/dev/") {
+        return None;
+    }
+    let out = Command::new("lsblk").args(["-n", "-d", "-o", "PKNAME", &src]).output().await.ok()?;
+    let parent = String::from_utf8(out.stdout).ok()?.trim().to_string();
+    Some(if parent.is_empty() { src.trim_start_matches("/dev/").to_string() } else { parent })
+}
+
 #[tauri::command]
 async fn probe(app: tauri::AppHandle) -> Result<Value, String> {
     // probe is read-only but lsblk/battery info needs no root — run the
@@ -122,17 +139,21 @@ async fn probe(app: tauri::AppHandle) -> Result<Value, String> {
         .await
         .map_err(estr)?;
     let v: Value = serde_json::from_slice(&out.stdout).map_err(estr)?;
+    let boot = boot_disk().await;
     let disks: Vec<Value> = v["blockdevices"]
         .as_array()
         .cloned()
         .unwrap_or_default()
         .into_iter()
         // a zram swap device is a "disk" to lsblk (the live ISO has one):
-        // never an install target
+        // never an install target; nor is the disk the live system runs
+        // from — a USB SSD reports rm=0 and was offered for erasing
         .filter(|b| {
+            let name = b["name"].as_str().unwrap_or("");
             b["type"] == "disk"
                 && b["rm"] != true
-                && !b["name"].as_str().unwrap_or("").starts_with("zram")
+                && !name.starts_with("zram")
+                && Some(name) != boot.as_deref()
         })
         .collect();
     let battery = std::fs::read_dir("/sys/class/power_supply")
@@ -155,8 +176,19 @@ async fn probe(app: tauri::AppHandle) -> Result<Value, String> {
     Ok(json!({"disks": disks, "battery": battery, "ram_gb": ram_gb}))
 }
 
+/// The zones to pick from: tzdata's real zones, not its aliases.
+/// `timedatectl list-timezones` lists the backward-compatible links too, so
+/// the list said Asia/Thimbu under Asia/Thimphu and Asia/Ulan_Bator under
+/// Asia/Ulaanbaatar (0.19 hunt). tzdata.zi names each zone once on a `Z`
+/// line and each alias on an `L <zone> <alias>` line.
 #[tauri::command]
 async fn timezones() -> Result<Value, String> {
+    if let Ok(zi) = std::fs::read_to_string(TZDATA_ZI) {
+        let (zones, _) = parse_tzdata(&zi);
+        if !zones.is_empty() {
+            return Ok(json!(zones));
+        }
+    }
     let out = Command::new("timedatectl")
         .arg("list-timezones")
         .output()
@@ -167,6 +199,51 @@ async fn timezones() -> Result<Value, String> {
         .lines()
         .collect();
     Ok(json!(zones))
+}
+
+const TZDATA_ZI: &str = "/usr/share/zoneinfo/tzdata.zi";
+
+/// (the zones a person picks from, sorted; alias → zone). Region/City names
+/// and UTC — not Etc/GMT+3 and the other fixed offsets, nor the old
+/// three-letter zones (CET, EST5EDT).
+fn parse_tzdata(zi: &str) -> (Vec<String>, std::collections::HashMap<String, String>) {
+    let mut zones: Vec<String> = Vec::new();
+    let mut links = std::collections::HashMap::new();
+    for line in zi.lines() {
+        let mut f = line.split_whitespace();
+        match (f.next(), f.next(), f.next()) {
+            (Some("Z"), Some(name), _) => {
+                if name.contains('/') && !name.starts_with("Etc/") {
+                    zones.push(name.to_string());
+                }
+            }
+            (Some("L"), Some(target), Some(alias)) => {
+                links.insert(alias.to_string(), target.to_string());
+            }
+            _ => {}
+        }
+    }
+    zones.push("UTC".to_string());
+    zones.sort();
+    zones.dedup();
+    (zones, links)
+}
+
+/// A suggested zone by its current name (a provider may answer with an
+/// alias, Europe/Kiev for Europe/Kyiv), so the list holds it.
+fn canonical_zone(zone: String) -> String {
+    let Ok(zi) = std::fs::read_to_string(TZDATA_ZI) else {
+        return zone;
+    };
+    let (zones, links) = parse_tzdata(&zi);
+    if zones.contains(&zone) {
+        return zone;
+    }
+    match links.get(&zone) {
+        Some(t) if t == "Etc/UTC" => "UTC".to_string(),
+        Some(t) => t.clone(),
+        None => zone,
+    }
 }
 
 /// The live system's xkb registry — every layout xkeyboard-config ships,
@@ -269,8 +346,8 @@ async fn suggest_timezone() -> Result<Value, String> {
         let s = String::from_utf8(out.stdout).ok()?.trim().to_string();
         (!s.is_empty() && !s.contains(' ')).then_some(s)
     }
-    let a = ask("https://ipinfo.io/timezone").await;
-    let b = ask("https://ipapi.co/timezone").await;
+    let a = ask("https://ipinfo.io/timezone").await.map(canonical_zone);
+    let b = ask("https://ipapi.co/timezone").await.map(canonical_zone);
     Ok(match (a, b) {
         (Some(x), Some(y)) if x == y => json!({"zone": x, "confident": true}),
         (x, y) => json!({"zone": x.or(y), "confident": false}),
@@ -519,6 +596,30 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn time_zones_without_their_aliases() {
+        let zi = "# version 2026a\nZ Asia/Ulaanbaatar 7:7:32 - LMT 1905 Au\nZ Asia/Thimphu 5:58:36 - LMT 1947 Au 15\n\
+                  Z Etc/UTC 0 - UTC\nZ Etc/GMT-3 3 - %z\nZ EST5EDT -5 u E%sT\nZ Europe/Kyiv 2:2:4 - LMT 1880\n\
+                  L Asia/Ulaanbaatar Asia/Ulan_Bator\nL Asia/Thimphu Asia/Thimbu\nL Europe/Kyiv Europe/Kiev\nL Etc/UTC UTC\n";
+        let (zones, links) = parse_tzdata(zi);
+        assert_eq!(zones, vec!["Asia/Thimphu", "Asia/Ulaanbaatar", "Europe/Kyiv", "UTC"]);
+        assert_eq!(links.get("Europe/Kiev").map(String::as_str), Some("Europe/Kyiv"));
+        assert_eq!(links.get("Asia/Thimbu").map(String::as_str), Some("Asia/Thimphu"));
+    }
+
+    // this machine's tzdata, when it has one: no alias is offered, and
+    // every alias resolves to a zone that is
+    #[test]
+    fn this_machines_time_zones() {
+        let Ok(zi) = std::fs::read_to_string(TZDATA_ZI) else { return };
+        let (zones, links) = parse_tzdata(&zi);
+        assert!(zones.len() > 300, "{} zones", zones.len());
+        for (alias, target) in &links {
+            assert!(!zones.contains(alias) || alias == "UTC", "{alias} is an alias of {target} but listed");
+        }
+        assert!(zones.contains(&"Asia/Tbilisi".to_string()) && !zones.contains(&"Asia/Ulan_Bator".to_string()));
+    }
 
     fn tmp(name: &str) -> std::path::PathBuf {
         let d =

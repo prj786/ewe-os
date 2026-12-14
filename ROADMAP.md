@@ -460,8 +460,64 @@ tested until the QEMU pass at the end is ticked.
       checks
 - [ ] the capture VM's window path (`--video`), on a machine whose QEMU has
       its GTK module: it was written on one that has not
-- [ ] the installer still wears the pre-v3 blue accent (`src/main.js`), not
-      the desktop's
+- [x] the installer still wears the pre-v3 blue accent (`src/main.js`), not
+      the desktop's — done in 0.19.0-beta
+
+## 0.19.0-beta — every ewe app on a new install, the installer looks like ewe (2026-12-14)
+
+The ISO for ewe 0.57: ewe Web is the browser (ewe Browser is in no image),
+and the owner's ask of 2026-12-14 — the installer had UI bugs, and every app
+ported from Tauri to libewe belongs on a new computer.
+
+- [x] **Every ewe app on every new install**: ewe-install's layer step
+      (both installers) installs `ewe-safe` and `ewe-mobile` beside `ewe` in
+      one pacman run (`EWE_PACKAGES`); the `ewe` package does not depend on
+      them, so upgrades reach nobody who left them out. The Apps screen's
+      *From ewe* tiles are gone: one line names ewe Web, ewe Files, ewe
+      Player, ewe Viewer, ewe Mail, ewe Safe, ewe Mobile, ewe Sync, ewe
+      Settings and Komble, and the Summary repeats it
+- [x] **ewe Browser out of the ISO and the docs**: ewe Web everywhere
+- [x] **The installer wears ewe's design system** (tokens.css +
+      components.css from ewe/design, `scripts/sync-design.sh`): Ewe Dark,
+      the ewellow accent, Geist, the ewe mark in the rail, Settings' shape
+- [x] the hunt's UI bugs (docs/TESTING.md, *0.19*): the Summary's install
+      button below the fold at 900x640 (now the footer's); usernames and
+      computer names the helper refuses passed Next and stopped the install
+      after the disk was erased; one password field; a typed username
+      overwritten on return; the rail lost its checks on Back and could not
+      jump; no way to close the window; glyphs in the top-left corner of
+      their tiles; plugin descriptions and app names cut short; a
+      five-row language list at any size; alias time zones; "/dev/vda"
+      twice and "40G"; the Install screen's raw verbs and raw JSON lines and
+      no progress; "Install failed" when nothing was touched; nmcli's own
+      words on the Network screen; the installer's window without its icon
+      in the dock; the boot medium offered as a target
+- [x] `noto-fonts` named in the layer's pacman run (ewe Web's `ttf-font`
+      pulled in gnu-free-fonts)
+- [x] the dev mock answers every screen (`?mock&step=…&install=done|fail`)
+- [x] **QEMU pass** (1920x1080) on the first test ISO (run 49262592863):
+      found the image had **no graphical installer** — ewe-installer links
+      WebKitGTK 4.1 and no ewe app pulls it since all of them moved to
+      libewe; added by hand to the live session to finish the pass, then
+      `webkit2gtk-4.1` in packages.x86_64 (helper-test guards it). The same
+      pass found: a username typed with the (optional) name empty was wiped
+      when the password was typed (0.18 had it too); every step opened at
+      the previous step's scroll position; Next moved 54px on Apps and
+      Install; chipass (a whole second password manager) came in as the
+      `org.freedesktop.secrets` provider — gnome-keyring is named now. On
+      the installed disk: ewe-safe, ewe-mobile, ewe-web, ewe-apps, ewe-mail,
+      ewe-settings, ewe-sync, komble-arch all there; no ewe-browser, no
+      gnu-free-fonts; `xdg-settings get default-web-browser` = ewe-web.desktop;
+      greeter → login → desktop; exactly the three picked plugins
+- [x] **The demo VM** (`~/vm/ewe-demo`, run 49273418900's ISO): the
+      installer starts by itself, no chipass anywhere, the whole flow again
+      (rail jumps back to Plugins and Time & place and forward to the
+      Summary; the time zone list without aliases) with seven plugins, then
+      the checks above on the installed disk, all seven plugins on; saved
+      as `demo` after the first sign-in. `reboot-disk --video` of that disk
+      (installed under virtio-vga) runs on virgl at 1920x1080 — the window
+      path's first run (docs/RECORDING.md)
+- [ ] the owner's look at the new installer, and a bare-metal install
 
 ## 1.0.0 — "Dolly" · the release
 

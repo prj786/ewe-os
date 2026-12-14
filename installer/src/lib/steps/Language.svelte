@@ -7,6 +7,8 @@
   // Vietnamese and the Indic languages an input method. All changeable.
   import { onMount, tick } from "svelte";
   import { choices, langData } from "../state.js";
+  import Icon from "../Icon.svelte";
+  import { G } from "../glyphs.js";
   import {
     groupLanguages, searchLanguages, regionLabel, regionNative, suggestLayouts, enginesFor,
   } from "../lang.js";
@@ -63,102 +65,143 @@
   $: if ($langData.rows && $choices.langCode && !query) reveal();
 </script>
 
-<h1 class="mb-1 text-2xl font-bold tracking-tight">Welcome to ewe</h1>
-<p class="mb-4 max-w-xl text-sm text-muted-foreground">
-  Choose your language. The keyboard, formats and the rest follow from it; you can change each one.
-</p>
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Welcome to ewe</h1>
+    <p class="page__desc">Choose your language. The keyboard, the formats and the rest follow from it, and you can change each one.</p>
+  </header>
 
-<div class="relative mb-2 max-w-xl">
-  <span class="icon pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[14px] text-muted-foreground">{String.fromCodePoint(0xE151)}</span>
-  <input class="input pl-9" placeholder="Search: English, Deutsch, 日本語, ქართული…" bind:value={query} onkeydown={onKey}
-         aria-label="Search languages" />
-</div>
+  <div class="group">
+    <label class="ewe-input ewe-input--lg">
+      <Icon cp={G.search} />
+      <input placeholder="Search: English, Deutsch, 日本語, ქართული…" bind:value={query} onkeydown={onKey}
+             aria-label="Search languages" />
+    </label>
 
-<div class="relative mb-3 max-h-44 max-w-xl overflow-y-auto rounded-xl border border-border bg-card" role="listbox"
-     aria-label="Languages" bind:this={listEl}>
-  {#if $langData.rows === null}
-    <div class="px-3 py-2 text-sm text-muted-foreground">Reading the languages…</div>
-  {:else if hits.length === 0}
-    <div class="px-3 py-2 text-sm text-muted-foreground">No language matches “{query}”.</div>
-  {/if}
-  {#each hits as h (h.g.lang)}
-    {@const sel = h.g.lang === $choices.langCode}
-    <button class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors {sel ? '' : 'hover:bg-muted/60'}"
-            style={sel ? "background: color-mix(in srgb, var(--accent) 22%, transparent)" : ""}
-            role="option" aria-selected={sel} onclick={() => pick(h)}>
-      <span class="font-medium" lang={h.g.lang}>{h.g.native}</span>
-      {#if h.g.native !== h.g.english}<span class="truncate text-muted-foreground">— {h.g.english}</span>{/if}
-      <span class="ml-auto flex shrink-0 items-center gap-2">
-        {#if h.row}<span class="text-xs text-muted-foreground">{regionLabel(h.row)}</span>{/if}
-        {#if sel}<span class="icon text-[14px]" style="color: var(--accent)">{String.fromCodePoint(0xE06C)}</span>{/if}
-      </span>
-    </button>
-  {/each}
-</div>
-
-{#if current && row}
-  <div class="card max-w-xl divide-y divide-border text-sm">
-    <div class="flex items-center gap-3 px-4 py-2">
-      <span class="w-28 shrink-0 text-muted-foreground">Region</span>
-      {#if current.rows.length > 1}
-        <select class="input flex-1" value={row.locale} aria-label="Region"
-                onchange={(e) => pickLocale(current.rows.find((r) => r.locale === e.currentTarget.value))}>
-          {#each current.rows as r (r.locale)}
-            {@const nat = regionNative(r)}
-            <option value={r.locale}>{regionLabel(r) || r.locale}{nat && nat !== regionLabel(r) ? ` (${nat})` : ""}</option>
-          {/each}
-        </select>
-      {:else}
-        <span class="flex-1">{regionLabel(row) || row.locale}</span>
+    <div class="ewe-list langlist" role="listbox" aria-label="Languages" bind:this={listEl}>
+      {#if $langData.rows === null}
+        <div class="ewe-row"><span class="ewe-row__text"><span class="ewe-row__title text-dim">Reading the languages…</span></span></div>
+      {:else if hits.length === 0}
+        <div class="ewe-row"><span class="ewe-row__text"><span class="ewe-row__title text-dim">No language matches “{query}”.</span></span></div>
       {/if}
+      {#each hits as h (h.g.lang)}
+        {@const sel = h.g.lang === $choices.langCode}
+        <button class="ewe-row ewe-row--interactive {sel ? 'is-selected' : ''}" role="option" aria-selected={sel} onclick={() => pick(h)}>
+          <span class="ewe-row__text">
+            <span class="ewe-row__title"><span class="native" lang={h.g.lang}>{h.g.native}</span>{#if h.g.native !== h.g.english}<span class="text-dim">{` — ${h.g.english}`}</span>{/if}</span>
+          </span>
+          <span class="ewe-row__trail">
+            {#if h.row}<span>{regionLabel(h.row)}</span>{/if}
+            {#if sel}<Icon cp={G.check} cls="text-accent-text" />{/if}
+          </span>
+        </button>
+      {/each}
     </div>
+  </div>
 
-    <div class="flex items-start gap-3 px-4 py-2.5">
-      <span class="w-28 shrink-0 text-muted-foreground">Spell checking</span>
-      <div class="flex-1">
+  {#if current && row}
+    <dl class="ewe-kv ewe-list settings">
+      <dt>Region</dt>
+      <dd>
+        {#if current.rows.length > 1}
+          <span class="select-wrap grow">
+            <select class="ewe-input" value={row.locale} aria-label="Region"
+                    onchange={(e) => pickLocale(current.rows.find((r) => r.locale === e.currentTarget.value))}>
+              {#each current.rows as r (r.locale)}
+                {@const nat = regionNative(r)}
+                <option value={r.locale}>{regionLabel(r) || r.locale}{nat && nat !== regionLabel(r) ? ` (${nat})` : ""}</option>
+              {/each}
+            </select>
+            <Icon cp={G.chevronDown} />
+          </span>
+        {:else}
+          {regionLabel(row) || row.locale}
+        {/if}
+      </dd>
+
+      <dt>Spell checking</dt>
+      <dd>
         {#if row.dict && row.dict.name !== "en_US"}
-          <label class="flex items-center gap-2">
-            <input type="checkbox" checked={$choices.dict !== null}
-                   onchange={(e) => ($choices.dict = e.currentTarget.checked ? row.dict : null)} />
-            <span>Check spelling in {current.native}, and in English</span>
-          </label>
+          <button class="ewe-check {$choices.dict !== null ? 'is-checked' : ''}" role="checkbox" aria-checked={$choices.dict !== null}
+                  onclick={() => ($choices.dict = $choices.dict ? null : row.dict)}>
+            <span class="ewe-check__box">{#if $choices.dict !== null}<Icon cp={G.check} size="xs" />{/if}</span>
+            <span class="ewe-check__label">Check spelling in {current.native}, and in English</span>
+          </button>
         {:else if row.lang === "en"}
           <span>English spell checking comes with ewe.</span>
         {:else if row.dict_aur}
-          <span>Arch has no {current.english} dictionary of its own, so ewe checks English.</span>
-          <span class="block text-xs text-muted-foreground">You can add the {current.english} one later in ewe Settings → Language.</span>
+          <span class="stack"><span>Arch has no {current.english} dictionary of its own, so ewe checks English.</span>
+          <span class="note">You can add the {current.english} one later in ewe Settings → Language.</span></span>
         {:else}
           <span>There is no {current.english} dictionary for Arch, so ewe checks English.</span>
         {/if}
-      </div>
-    </div>
+      </dd>
 
-    {#if engines.length}
-      <div class="flex items-start gap-3 px-4 py-2.5">
-        <span class="w-28 shrink-0 text-muted-foreground">Typing</span>
-        <div class="flex-1">
-          <label class="flex items-center gap-2">
-            <input type="checkbox" checked={typing} onchange={(e) => setTyping(e.currentTarget.checked)} />
-            <span>Type in <span lang={row.lang}>{engines[0].native || current.native}</span></span>
-          </label>
-          {#if typing && engines.length > 1}
-            <select class="input mt-2" value={$choices.ime[0]} aria-label="How to type"
-                    onchange={(e) => setTyping(true, e.currentTarget.value)}>
-              {#each engines as en (en.id)}<option value={en.id}>{en.method}</option>{/each}
-            </select>
-          {/if}
-          <span class="block text-xs text-muted-foreground">
-            {#if typing}
-              {engines.find((x) => x.id === $choices.ime[0])?.method || ""} — Ctrl+Space turns it on and off.
-            {:else}
-              Only what the keyboard shows. ewe Settings → Keyboard and mouse can turn it on later.
+      {#if engines.length}
+        <dt>Typing</dt>
+        <dd>
+          <span class="stack">
+            <button class="ewe-check {typing ? 'is-checked' : ''}" role="checkbox" aria-checked={typing}
+                    onclick={() => setTyping(!typing)}>
+              <span class="ewe-check__box">{#if typing}<Icon cp={G.check} size="xs" />{/if}</span>
+              <span class="ewe-check__label">Type in <span lang={row.lang}>{engines[0].native || current.native}</span></span>
+            </button>
+            {#if typing && engines.length > 1}
+              <span class="select-wrap">
+                <select class="ewe-input" value={$choices.ime[0]} aria-label="How to type"
+                        onchange={(e) => setTyping(true, e.currentTarget.value)}>
+                  {#each engines as en (en.id)}<option value={en.id}>{en.method}</option>{/each}
+                </select>
+                <Icon cp={G.chevronDown} />
+              </span>
             {/if}
+            <span class="note">
+              {#if typing}
+                {engines.find((x) => x.id === $choices.ime[0])?.method || ""} — Ctrl+Space turns it on and off.
+              {:else}
+                Only what the keyboard shows. ewe Settings → Keyboard and mouse can turn it on later.
+              {/if}
+            </span>
           </span>
-        </div>
-      </div>
-    {/if}
-  </div>
-  <p class="mt-2 max-w-xl text-xs text-muted-foreground">
-    Keyboard and formats come next, already filled in. ewe's own screens are in English for now; apps and the system use your language.
-  </p>
-{/if}
+        </dd>
+      {/if}
+    </dl>
+    <p class="note">The keyboard and the formats come next, already filled in. ewe's own screens are in English for now; apps and the system use your language.</p>
+  {/if}
+</div>
+
+<style>
+  /* the list grows with the window: five rows in the smallest one, up to a
+     dozen on a big screen (it was five rows at any size, under empty space) */
+  .langlist {
+    position: relative; /* the rows' offsetTop, which reveal() scrolls by, is measured from here */
+    max-height: max(calc(5 * var(--control-lg) + 6 * var(--space-xs)), min(42vh, calc(12 * var(--control-lg))));
+    overflow-y: auto;
+  }
+  .native {
+    color: var(--text-primary);
+  }
+  .settings {
+    align-items: center;
+  }
+  .settings > dt,
+  .settings > dd {
+    min-height: var(--control-lg);
+    box-sizing: border-box;
+  }
+  .settings > dt {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+  }
+  .grow {
+    flex: 1;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    min-width: 0;
+    flex: 1;
+  }
+</style>

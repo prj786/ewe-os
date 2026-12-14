@@ -4,8 +4,10 @@
   // NetworkManager reports full connectivity. Wired just works; Wi-Fi is
   // joined right here (nmcli, unprivileged — an active session may).
   import { onMount, onDestroy } from "svelte";
-  import { invoke } from "@tauri-apps/api/core";
+  import { call } from "../backend.js";
   import { choices } from "../state.js";
+  import Icon from "../Icon.svelte";
+  import { G } from "../glyphs.js";
 
   let status = { connectivity: "unknown", wired: false, wifi_device: true, ssid: "" };
   let nets = [];
@@ -18,9 +20,9 @@
 
   async function refreshStatus() {
     try {
-      status = await invoke("net_status");
+      status = await call("net_status");
       $choices.online = status.connectivity === "full";
-    } catch (e) {
+    } catch {
       status = { ...status, connectivity: "unknown" };
       $choices.online = false;
     }
@@ -28,20 +30,27 @@
   async function refreshList(rescan = false) {
     if (scanning) return;
     scanning = true;
-    try { nets = await invoke("wifi_list", { rescan }); }
-    catch (e) { error = String(e); }
+    try { nets = (await call("wifi_list", { rescan })) || []; }
+    catch { nets = []; }
     scanning = false;
+  }
+  // nmcli's own words are for the log, not for a person
+  function plain(e) {
+    const s = String(e?.message || e || "");
+    if (/secrets were required|802-1x|psk|password|auth/i.test(s)) return "The password was not accepted. Check it and try again.";
+    if (/no network with ssid|not found/i.test(s)) return "That network is out of reach now. Refresh the list and try again.";
+    return "Could not join that network. Try again, or plug in a cable.";
   }
   async function join(n) {
     if (n.secured && picked !== n.ssid) { picked = n.ssid; password = ""; error = ""; return; }
     joining = n.ssid; error = "";
     try {
-      await invoke("wifi_connect", { ssid: n.ssid, password: n.secured ? password : null });
+      await call("wifi_connect", { ssid: n.ssid, password: n.secured ? password : null });
       picked = ""; password = "";
       await refreshStatus();
       await refreshList();
     } catch (e) {
-      error = String(e);
+      error = plain(e);
     }
     joining = "";
   }
@@ -59,54 +68,86 @@
 
   $: online = status.connectivity === "full";
   $: headline = online
-    ? (status.wired ? "Connected — wired" : `Connected to ${status.ssid || "Wi-Fi"}`)
+    ? (status.wired ? "Connected with a cable" : `Connected to ${status.ssid || "Wi-Fi"}`)
     : status.connectivity === "portal" ? "This network wants a sign-in page"
     : status.connectivity === "limited" ? "Connected, but no internet"
     : "Not connected";
+  $: sub = online ? "You can continue."
+    : status.connectivity === "portal" ? "Open ewe Web from the dock, sign in there, then come back."
+    : "Waiting for a connection…";
+  const strength = (s) => (s > 66 ? G.wifi : s > 33 ? G.wifiMed : G.wifiLow);
 </script>
 
-<h1 class="mb-1 text-2xl font-bold tracking-tight">Network</h1>
-<p class="mb-6 text-sm text-zinc-400">ewe downloads itself during the install, so it needs the internet before any disk is touched. Plug in a cable or join a Wi-Fi network.</p>
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Network</h1>
+    <p class="page__desc">ewe downloads itself while it installs, so it needs the internet before any disk is touched. Plug in a cable or join a Wi-Fi network.</p>
+  </header>
 
-<div class="card mb-6 flex max-w-xl items-center gap-3 p-4">
-  <span class="icon text-[22px]" style={online ? "color: var(--accent)" : "color: var(--color-zinc-500)"}>
-    {String.fromCodePoint(online ? 0xE06C : status.wired ? 0xE1AE : 0xE1AF)}
-  </span>
-  <div class="min-w-0 flex-1">
-    <div class="text-sm font-medium">{headline}</div>
-    <div class="text-xs text-zinc-500">
-      {online ? "You can continue." : status.connectivity === "portal" ? "Open a browser from the dock to sign in, then come back." : "Waiting for a connection…"}
+  <div class="ewe-alert {online ? 'ewe-alert--success' : status.connectivity === 'portal' || status.connectivity === 'limited' ? 'ewe-alert--warning' : ''}" role="status">
+    <Icon cp={online ? (status.wired ? G.ethernet : G.wifi) : status.connectivity === "portal" || status.connectivity === "limited" ? G.warning : G.wifiOff} />
+    <div class="ewe-alert__body">
+      <span class="ewe-alert__title">{headline}</span>
+      <span class="ewe-alert__desc">{sub}</span>
     </div>
   </div>
-</div>
 
-{#if status.wifi_device}
-  <div class="mb-2 flex max-w-xl items-center justify-between">
-    <span class="text-sm text-zinc-300">Wi-Fi networks</span>
-    <button class="btn-ghost px-3 py-1 text-xs" disabled={scanning} onclick={() => refreshList(true)}>{scanning ? "scanning…" : "Refresh"}</button>
-  </div>
-  {#each nets as n (n.ssid)}
-    <div class="mb-2 max-w-xl rounded-xl border {n.in_use ? 'border-[var(--accent)] bg-zinc-800/60' : 'border-zinc-700/60'}">
-      <button class="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-zinc-800/60 rounded-xl"
-              disabled={joining !== ""} onclick={() => join(n)}>
-        <div class="flex items-center gap-3">
-          <span class="icon text-[16px] text-zinc-400">{String.fromCodePoint(n.signal > 66 ? 0xE1AE : n.signal > 33 ? 0xE5F7 : 0xE5F8)}</span>
-          <span class="text-sm font-medium">{n.ssid}</span>
-          {#if n.secured}<span class="icon text-[12px] text-zinc-500">{String.fromCodePoint(0xE10B)}</span>{/if}
-        </div>
-        <span class="text-xs text-zinc-500">{n.in_use ? "connected" : joining === n.ssid ? "joining…" : `${n.signal}%`}</span>
-      </button>
-      {#if picked === n.ssid && !n.in_use}
-        <form class="flex items-center gap-2 border-t border-zinc-800 px-4 py-3" onsubmit={(e) => { e.preventDefault(); join(n); }}>
-          <input class="input flex-1" type="password" placeholder="password" bind:value={password} />
-          <button class="btn-primary px-4" type="submit" disabled={password.length < 8 || joining !== ""}>Join</button>
-        </form>
+  {#if status.wifi_device}
+    <div class="group">
+      <div class="ewe-section">
+        <div class="ewe-section__text"><h2 class="ewe-section__title ewe-section__title--overline">Wi-Fi networks</h2></div>
+        <button class="ewe-btn ewe-btn--ghost ewe-btn--sm" disabled={scanning} onclick={() => refreshList(true)}>
+          <Icon cp={G.refresh} size="sm" />{scanning ? "Looking…" : "Refresh"}
+        </button>
+      </div>
+      <div class="ewe-wifi__box">
+        {#each nets as n (n.ssid)}
+          {#if picked === n.ssid && !n.in_use}
+            <form class="ewe-net__join" onsubmit={(e) => { e.preventDefault(); join(n); }}>
+              <Icon cp={G.lock} size="sm" />
+              <span class="ewe-net__name">{n.ssid}</span>
+              <!-- svelte-ignore a11y_autofocus -->
+              <input class="ewe-input" type="password" placeholder="Password" aria-label="Password for {n.ssid}" bind:value={password} autofocus />
+              <button class="ewe-btn ewe-btn--ghost ewe-btn--sm" type="button" onclick={() => { picked = ""; error = ""; }}>Cancel</button>
+              <button class="ewe-btn ewe-btn--primary ewe-btn--sm" type="submit" disabled={password.length < 8 || joining !== ""}>{joining === n.ssid ? "Joining…" : "Join"}</button>
+            </form>
+          {:else}
+            <button class="ewe-net {n.in_use ? 'is-active' : ''}" disabled={joining !== ""} onclick={() => join(n)}>
+              <Icon cp={strength(n.signal)} />
+              <span class="ewe-net__name">{n.ssid}</span>
+              {#if n.secured}<span class="ewe-net__lock ewe-icon ewe-glyph" aria-label="secured"><i>{String.fromCodePoint(G.lock)}</i></span>{/if}
+              <span class="meta">{n.in_use ? "Connected" : joining === n.ssid ? "Joining…" : ""}</span>
+            </button>
+          {/if}
+        {/each}
+        {#if nets.length === 0}
+          <div class="ewe-wifi__scan">{scanning ? "Looking for networks…" : "No Wi-Fi networks in reach yet."}</div>
+        {/if}
+      </div>
+      {#if error}
+        <div class="ewe-wifi__error"><Icon cp={G.alert} size="sm" /><span>{error}</span></div>
       {/if}
     </div>
-  {/each}
-  {#if nets.length === 0 && !scanning}<p class="text-sm text-zinc-500">No networks seen yet.</p>{/if}
-{:else}
-  <p class="max-w-xl text-sm text-zinc-500">No Wi-Fi adapter found — connect an ethernet cable; the status above updates by itself.</p>
-{/if}
+  {:else}
+    <p class="note">This computer has no Wi-Fi adapter. Connect an ethernet cable; the status above updates by itself.</p>
+  {/if}
+</div>
 
-{#if error}<p class="mt-3 max-w-xl text-sm text-red-400">{error}</p>{/if}
+<style>
+  .ewe-net {
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    width: 100%;
+  }
+  .ewe-net__join .ewe-input {
+    height: var(--control-sm);
+  }
+  .meta {
+    font-size: var(--font-size-s);
+    line-height: var(--line-height-s);
+    color: var(--text-muted);
+  }
+</style>

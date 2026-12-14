@@ -64,6 +64,15 @@ check_n() { if [ "$(base_packages "$1" | wc -l)" = "$2" ]; then ok "base_package
 check_n btrfs 6
 check_n ext4 5
 
+# the live ISO carries what ewe-installer itself needs to start: WebKitGTK
+# 4.1 is named in packages.x86_64 (no ewe app depends on it since they all
+# moved to libewe — the first 0.19 test ISO had none and no installer)
+if grep -qx 'webkit2gtk-4.1' "$here/../iso/packages.x86_64"; then
+    ok "packages.x86_64 names webkit2gtk-4.1, the installer's engine"
+else
+    bad "packages.x86_64 lacks webkit2gtk-4.1: ewe-installer cannot start on the ISO"
+fi
+
 # a fake target: systemd's map + a few kbd keymaps
 MNT="$(mktemp -d)"
 trap 'rm -rf "$MNT"' EXIT
@@ -107,5 +116,26 @@ check "$got" "de||" "greeter keyboard, one layout"
 rm -f "$conf"
 got="$(env -i sh -c "$(printf '%s\n' "$snip" | sed "s|/etc/X11/xorg.conf.d/00-keyboard.conf|$conf|"); echo \"\$XKB_DEFAULT_LAYOUT|\"")"
 check "$got" "|" "greeter keyboard without a file: xkb's default"
+
+# "Your login" (src/lib/validate.js, 0.19) never lets through a name the
+# helper refuses: it used to, and the install then stopped at the `user` or
+# `sethostname` verb — after `partition` had erased the disk
+if command -v node >/dev/null 2>&1; then
+    js() { node --input-type=module -e "import * as v from '$here/src/lib/validate.js'; process.stdout.write(v.$1(process.argv[1]))" -- "$2"; }
+    for u in dolly 2pac Dolly -x _x "dol ly" root wheel avahi a-b_c "$(printf 'a%.0s' $(seq 1 33))" ""; do
+        if [ -z "$(js usernameProblem "$u")" ] && ! valid_user "$u"; then bad "validate.js accepts username '$u', the helper refuses it"; fi
+    done
+    ok "every username Your login accepts, the helper's valid_user accepts"
+    hostok() { [[ "$1" =~ ^[a-z0-9-]{1,63}$ ]]; }   # the sethostname verb's check
+    for h in ewe my-pc "My PC" -x x- "a b" "$(printf 'a%.0s' $(seq 1 64))" ""; do
+        if [ -z "$(js hostnameProblem "$h")" ] && ! hostok "$h"; then bad "validate.js accepts computer name '$h', the helper refuses it"; fi
+    done
+    ok "every computer name Your login accepts, the helper's sethostname accepts"
+    grep -q '\[\[ "$1" =~ ^\[a-z0-9-\]{1,63}\$ \]\] || die "invalid hostname"' "$here/helper/ewe-install-helper" \
+        && ok "the helper's hostname check is the one this test mirrors" \
+        || bad "the helper's sethostname check changed — update hostok() here and validate.js"
+else
+    echo "skip  validate.js (no node)"
+fi
 
 if [ "$fail" = 0 ]; then echo "all passed"; else echo "FAILED"; exit 1; fi

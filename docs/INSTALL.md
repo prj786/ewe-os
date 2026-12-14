@@ -41,10 +41,16 @@ itself). Everything you see is the real thing: try the Control Center
 (Super + N), Komble, the settings. One difference from an installed ewe: the
 live stick has the Dock plugin installed so *Install ewe* has a place to
 sit — a fresh install starts without it unless you pick it on the Plugins
-screen. Nothing is written to your disks until you press the red Install
-button on the Summary screen.
+screen. Nothing is written to your disks until you press *Erase … and
+install ewe* on the Summary screen. The browser in the dock is **ewe Web**.
 
 ## 3 · Install — eleven screens
+
+The installer looks like the rest of ewe (ewe Settings is its model): the
+steps on the left, a check on each one you have answered; any of them is one
+click away to go back and change it, and forward again as long as every
+step on the way still holds. **Next** (bottom right) is the way forward;
+*Quit* (bottom left) closes the installer before the install starts.
 
 1. **Language** — the first screen: every language glibc knows, by its own
    name and the English one (*ქართული — Georgian*, *日本語 — Japanese*), with
@@ -81,7 +87,13 @@ button on the Summary screen.
    them) and changeable to any region's.
 5. **Disk** — pick the disk. **The whole disk is erased**; the warning is
    red here and again on the Summary.
-6. **Your login** — name, username, password, computer name.
+6. **Your login** — your name (optional), username, the password twice
+   (a typo would lock you out; the eye shows it), computer name. The
+   username follows your name until you type your own; it starts with a
+   letter and is not one the system already uses (`root`, `git`, `avahi`
+   …); the computer name is lowercase letters, digits and dashes. The
+   screen says what is wrong as you go and *Next* waits — the install no
+   longer finds out after the disk is erased.
 7. **Your ewe account** — sign in to your own Nextcloud, or press Next to
    skip. Type your server's address, your username and your password: the
    password goes to your server once and is traded for an app password of
@@ -98,8 +110,8 @@ button on the Summary screen.
    your apps waiting in Komble. (Bringing a backup back also brings that
    computer's keyboard, typing and spelling settings, over this screen's.)
 8. **Plugins** — the extras that ship with ewe but are not installed
-   until you ask: the dock, the window switcher (Alt+Tab), Safe (ewe's
-   password manager), Shaun (the desktop companion), clipboard history,
+   until you ask: the dock, the window switcher (Alt+Tab), ewe Safe in the
+   bar (the app itself is on every install), Shaun (the desktop companion), clipboard history,
    screenshots, passwords, music, Places, your phone, mail, Slack, Cast to
    TV, Insomnia, system monitor, SSH, VPN. Signed in with a backup, the
    plugins that computer had are
@@ -107,9 +119,10 @@ button on the Summary screen.
    Tick or untick anything (the Dock row says *Recommended if you like a
    dock*). You can add or remove these any time in **Komble → Plugins**, so
    an empty pick is a fine answer.
-9. **Apps** — optional. First, *From ewe*: ewe's own apps that are not
-   installed unless you ask — **ewe Mobile** (your phone on this computer).
-   ewe Safe is on the Plugins screen, as the plugin that brings it. Then
+9. **Apps** — optional. One line first: **every install comes with all of
+   ewe's own apps** — ewe Web, ewe Files, ewe Player, ewe Viewer, ewe Mail,
+   ewe Safe, ewe Mobile, ewe Sync, ewe Settings and Komble (since 0.19; ewe
+   Safe and ewe Mobile were opt-in before). Nothing to tick. Then
    Komble's popular apps as tiles (browsers, chat,
    music, video, office, games …). The ones from Arch's repositories
    install with the system. The ones marked **Komble** come from the AUR or
@@ -119,24 +132,31 @@ button on the Summary screen.
    review first. Picking Steam turns on Arch's 32-bit packages
    (`[multilib]`) with the right 32-bit graphics driver.
 10. **Summary** — everything you chose (language, keyboards, formats,
-    spelling, typing, your ewe account, plugins and apps included), the
-    *Decided by ewe* panel, and the only Install button.
-11. **Install** — a last connectivity check, then streamed progress (the
-    log follows its last line; scroll up to read, back down to follow again):
-    the base system, your language, formats and keyboards, the desktop,
-    then **updating the installed system** so the first boot owes no
-    updates, your typing and spelling, your apps, your ewe account (and the
-    restore), your plugins, then **Reboot**.
-    Remove the stick when the screen goes dark. If a step fails, the screen
-    says why and offers **Retry** (the disk is partitioned again from
-    scratch) or **Back**. A plugin, an app, the input method or a dictionary
-    that could not be installed never fails the install: the Done screen
-    names it and says where to get it later (Komble, ewe Settings).
+    spelling, typing, your login, your ewe account, ewe's apps, plugins and
+    more apps), the *Decided by ewe* panel, and the only install button:
+    **Erase /dev/… and install ewe**, in the footer where Next was, always
+    in sight.
+11. **Install** — a last connectivity check, then a progress bar that
+    names each step in words (*Installing the base system*, *Installing ewe
+    and its apps*, *Bringing everything up to date* …, step 3 of 12) above
+    the log (it follows its last line; scroll up to read, back down to
+    follow again): the base system, your language, formats and keyboards,
+    the desktop with all of ewe's apps, then **updating the installed
+    system** so the first boot owes no updates, your typing and spelling,
+    your apps, your ewe account (and the restore), your plugins, then
+    *ewe is installed* and **Restart now**. Remove the stick when the screen
+    goes dark. If a step fails, the screen says why and offers **Try
+    again** (the disk is partitioned again from scratch) or **Back to the
+    summary**; a lost connection before anything was written says so and
+    offers **Back to Network**. A plugin, an app, the input method or a
+    dictionary that could not be installed never fails the install: the
+    Done screen names it and says where to get it later (Komble, ewe
+    Settings).
 
 The installed machine boots through the ewe splash into the graphical
 greeter — ewe's own: Ewe Dark, Geist, your keyboards. Signed in at install,
 the first login is already your desktop
-from your account; Welcome skips what is done. Otherwise the first login
+from your account, with ewe Web as the browser; Welcome skips what is done. Otherwise the first login
 opens the **Welcome** flow: connect to the
 internet (Wi-Fi is joined from the flow itself), install any updates that
 are waiting, **sign in to your Nextcloud** (the card with the Nextcloud

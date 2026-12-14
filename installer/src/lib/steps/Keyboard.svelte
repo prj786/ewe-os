@@ -8,6 +8,8 @@
   // registry — the list ewe Settings offers.
   import { choices, langData } from "../state.js";
   import { NON_LATIN } from "../lang.js";
+  import Icon from "../Icon.svelte";
+  import { G } from "../glyphs.js";
 
   let query = "";
 
@@ -33,48 +35,86 @@
   }
 </script>
 
-<h1 class="mb-1 text-2xl font-bold tracking-tight">Keyboard</h1>
-<p class="mb-6 max-w-xl text-sm text-muted-foreground">
-  {list.length > 1
-    ? "The first keyboard is the one this computer starts with, at the login screen too. Super+Space switches between them."
-    : "The keyboard this computer starts with, at the login screen too. Add another if you type in more than one."}
-</p>
+<div class="page">
+  <header class="page__head">
+    <h1 class="page__title">Keyboard</h1>
+    <p class="page__desc">
+      {list.length > 1
+        ? "The first keyboard is the one this computer starts with, at the login screen too. Super+Space switches between them."
+        : "The keyboard this computer starts with, at the login screen too. Add another if you type in more than one."}
+    </p>
+  </header>
 
-<div class="card mb-3 max-w-xl divide-y divide-border">
-  {#each list as k, i (`${k.c}:${k.v}`)}
-    <div class="flex items-center gap-3 px-4 py-2.5 text-sm">
-      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-muted text-xs text-muted-foreground">{i + 1}</span>
-      <span class="min-w-0 flex-1 truncate">{k.n}</span>
-      <span class="text-xs text-muted-foreground">{k.c}{k.v ? `(${k.v})` : ""}</span>
-      <button class="btn-ghost h-7 w-7 px-0" disabled={i === 0} title="Make this the first one" aria-label="Move {k.n} up"
-              onclick={() => up(i)}><span class="icon text-[14px]">{String.fromCodePoint(0xE04A)}</span></button>
-      <button class="btn-ghost h-7 w-7 px-0" disabled={list.length === 1} title="Remove" aria-label="Remove {k.n}"
-              onclick={() => remove(i)}><span class="icon text-[14px]">{String.fromCodePoint(0xE1B2)}</span></button>
+  <div class="group">
+    <div class="ewe-list">
+      {#each list as k, i (`${k.c}:${k.v}`)}
+        <div class="ewe-row">
+          <span class="ewe-row__lead ewe-row__lead--tile num">{i + 1}</span>
+          <span class="ewe-row__text">
+            <span class="ewe-row__title">{k.n}</span>
+            <span class="ewe-row__desc">{i === 0 ? "Starts with this one" : `Super+Space switches to it`}</span>
+          </span>
+          <span class="ewe-row__trail">
+            <span class="code">{k.c}{k.v ? `(${k.v})` : ""}</span>
+            {#if list.length > 1}
+              <button class="ewe-iconbtn ewe-iconbtn--ghost" disabled={i === 0} title="Make this the first one" aria-label="Move {k.n} up"
+                      onclick={() => up(i)}><Icon cp={G.arrowUp} /></button>
+              <button class="ewe-iconbtn ewe-iconbtn--ghost" title="Remove" aria-label="Remove {k.n}"
+                      onclick={() => remove(i)}><Icon cp={G.close} /></button>
+            {/if}
+          </span>
+        </div>
+      {/each}
     </div>
-  {/each}
-</div>
 
-{#if list.length < 4}
-  <div class="relative mb-6 max-w-xl">
-    <span class="icon pointer-events-none absolute left-3 top-2 text-[14px] text-muted-foreground">{String.fromCodePoint(0xE13D)}</span>
-    <input class="input pl-9" placeholder="Add a keyboard: Georgian, German (no dead keys), Dvorak…" bind:value={query}
-           aria-label="Add a keyboard" />
-    {#if matches.length}
-      <div class="card mt-1 divide-y divide-border">
-        {#each matches as k (`${k.c}:${k.v}`)}
-          <button class="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-muted/60" onclick={() => add(k)}>
-            <span>{k.n}</span><span class="text-xs text-muted-foreground">{k.c}{k.v ? `(${k.v})` : ""}</span>
-          </button>
-        {/each}
+    {#if list.length < 4}
+      <div class="add">
+        <label class="ewe-input ewe-input--lg">
+          <Icon cp={G.plus} />
+          <input placeholder="Add a keyboard: Georgian, German (no dead keys), Dvorak…" bind:value={query}
+                 aria-label="Add a keyboard" />
+        </label>
+        {#if matches.length}
+          <div class="ewe-list matches" role="listbox" aria-label="Keyboards">
+            {#each matches as k (`${k.c}:${k.v}`)}
+              <button class="ewe-row ewe-row--interactive" role="option" aria-selected="false" onclick={() => add(k)}>
+                <span class="ewe-row__text"><span class="ewe-row__title">{k.n}</span></span>
+                <span class="ewe-row__trail"><span class="code">{k.c}{k.v ? `(${k.v})` : ""}</span><Icon cp={G.plus} /></span>
+              </button>
+            {/each}
+          </div>
+        {:else if query.trim()}
+          <p class="note">No keyboard matches “{query.trim()}”.</p>
+        {/if}
       </div>
+    {:else}
+      <p class="note">Four keyboards is the most ewe switches between. Remove one to add another.</p>
     {/if}
   </div>
-{/if}
 
-<label class="mb-1 block text-sm text-muted-foreground" for="try">Try it</label>
-<input id="try" class="input max-w-xl" placeholder="Type here to try your keyboard" />
-{#if !latinFirst}
-  <p class="mt-3 max-w-xl text-xs text-muted-foreground">
-    {list[0]?.n} comes first, so your username — letters a to z — needs Super+Space on the next screens.
-  </p>
-{/if}
+  <div class="ewe-field">
+    <label class="ewe-field__label" for="try">Try it</label>
+    <input id="try" class="ewe-input ewe-input--lg" placeholder="Type here to try your keyboard" />
+    {#if !latinFirst}
+      <span class="ewe-field__helper">{list[0]?.n} comes first, so your username (letters a to z) needs Super+Space on the next screens.</span>
+    {/if}
+  </div>
+</div>
+
+<style>
+  .num {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-s);
+    color: var(--text-secondary);
+  }
+  .code {
+    font-family: var(--font-mono);
+    font-size: var(--font-size-s);
+    color: var(--text-muted);
+  }
+  .add {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+</style>

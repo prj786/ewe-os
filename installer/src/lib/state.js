@@ -23,7 +23,7 @@ export const choices = writable({
   timezone: "",            // filled by the (confirmed) suggestion or the picker
   tzConfident: false,
   tzConfirmed: false,       // a low-confidence guess needs an explicit click (Use this zone / a pick)
-  disk: null,              // { path, size, model }
+  disk: null,              // { path, size, model, tran }
   // ── decided by ewe, not asked (the product IS the absence of these
   // questions): btrfs @/@home+zstd, systemd-boot, swapfile hibernation
   // on battery machines, stock kernel, drivers by lspci ──
@@ -32,7 +32,9 @@ export const choices = writable({
   hostname: "ewe",
   realName: "",
   username: "",
+  usernameTouched: false,  // typed in by hand: no longer follows the name
   password: "",
+  password2: "",           // typed again — a typo here would lock the owner out of the new computer
   // ── first-party plugins (ewe 0.25: opt-in, nothing pre-checked; the UI
   // says "Plugins", the key stays `addons`). Ids out of the live payload's
   // bundle.json; installed for the new user after ewe-setup, each one
@@ -49,6 +51,14 @@ export const choices = writable({
 });
 
 export const step = writable(0);
+
+// The furthest step reached: the rail takes you back to any step up to it
+// (and forward again, as long as every step on the way still holds).
+export const reached = writable(0);
+
+// The Install screen's run, whose buttons live in the window's footer:
+// status idle | running | done | failed; touched = a verb wrote to the disk.
+export const run = writable({ status: "idle", touched: false, error: "", offline: false });
 
 // What the Language and Keyboard screens offer, read once from the live
 // system: locale rows (`languages`), xkb layouts + variants with their
