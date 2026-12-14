@@ -3,7 +3,8 @@
 #
 # archinstall does what it's good at (disks, locale, users, bootloader,
 # network); this wrapper then layers the DE onto the mounted target:
-#   [ewe] repo → target pacman.conf · the `ewe` package · the greeter stack
+#   [ewe] repo → target pacman.conf · the `ewe` package with ewe Safe and
+#   ewe Mobile beside it (EWE_PACKAGES) · the greeter stack
 #   (greetd → cage → Quickshell greeter, exactly install.sh phase 30's
 #   recipe, read from the package payload) · per-user deploy for every human
 #   account · the plugins the user picked — so the installed machine boots
@@ -42,6 +43,17 @@ MNT="${EWE_INSTALL_MNT:-/mnt/archinstall}"
 REPO_STANZA='\n[ewe]\nSigLevel = Required DatabaseRequired\nServer = https://github.com/prj786/ewe-repo/releases/download/x86_64\n'
 # the LIVE system's payload — where the plugin catalogue is read from
 LIVE_PLUGINS="${EWE_PAYLOAD_PLUGINS:-/usr/share/ewe/plugins}"
+# What the ewe layer installs from [ewe], in ONE pacman run with the `ewe`
+# package (0.19): the desktop, and the two apps of ewe's own that it does not
+# depend on. ewe Safe and ewe Mobile are opt-in packages in [ewe] — an
+# upgrade never pushes them onto a machine that left them out — but every
+# NEW install has all of ewe's apps (the rest come as `ewe`'s dependencies:
+# ewe Web, ewe Files/Player/Viewer, ewe Mail, ewe Sync, ewe Settings,
+# Komble). The graphical installer's `layer` verb runs this script, so this
+# list is the one place both installers take it from; its Apps screen names
+# the same apps (installer/src/lib/firstparty.js, held together by
+# installer/tests/firstparty-test.mjs).
+EWE_PACKAGES=(ewe ewe-safe ewe-mobile)
 # every download on the target: pacman's relaxed timeouts, so a transfer that
 # stalls for a while is waited out instead of failing the install (the same
 # flag, for the same reason, as installer/helper/ewe-install-helper)
@@ -378,16 +390,20 @@ chroot_root pacman-key --add /root/ewe.gpg
 chroot_root pacman-key --lsign-key 639CA544B61509B3FC2621ABADBCD432FC0763C1
 rm -f "$MNT/root/ewe.gpg"
 
-# 1 · the [ewe] repo, so pacman -Syu keeps updating the DE after install
-# (pipewire-jack is named explicitly for the same reason as the ISO's package
-# list: a dependency's 'jack' requirement would otherwise auto-pick jack2 and
-# conflict with the pipewire-jack inside ewe's own tree)
+# 1 · the [ewe] repo, so pacman -Syu keeps updating the DE after install,
+# and EWE_PACKAGES in one run. pipewire-jack and noto-fonts are named
+# explicitly for the same reason as the ISO's package list: an unclaimed
+# virtual is resolved by whichever provider pacman offers first — 'jack'
+# would pick jack2 (which conflicts with the pipewire-jack inside ewe's own
+# tree), and ewe Web's 'ttf-font' pulled in gnu-free-fonts next to the Noto
+# that ewe depends on anyway (found in the 0.19 hunt). --needed: a package
+# already on the target (a re-run, a resumed install) is left as it is.
 # shellcheck disable=SC2059  # the stanza's \n escapes ARE the format
 grep -q '^\[ewe\]' "$MNT/etc/pacman.conf" \
     || printf "$REPO_STANZA" >> "$MNT/etc/pacman.conf"
-chroot_root pacman -Sy --noconfirm --needed "$NO_STALL" pipewire-jack fuse2 ewe \
+chroot_root pacman -Sy --noconfirm --needed "$NO_STALL" pipewire-jack noto-fonts fuse2 "${EWE_PACKAGES[@]}" \
     || die "installing the ewe package on the target failed."
-ok "[ewe] repo + ewe package on the target"
+ok "[ewe] repo + ${EWE_PACKAGES[*]} on the target"
 
 # 1b · GPU drivers for THIS machine's hardware (the ewe package is
 # deliberately vendor-clean — mesa only; shipping every vendor's stack to
@@ -501,6 +517,8 @@ cat <<'EOF'
 
   ✓ done — reboot into ewe.
     The greeter lists "Ewe"; log in with the account you created.
+    Every ewe app is there: ewe Web, ewe Files, ewe Player, ewe Viewer,
+    ewe Mail, ewe Safe, ewe Mobile, ewe Sync, ewe Settings and Komble.
     Later: `sudo pacman -Syu` updates the whole desktop; Komble is the store
     and Komble → Plugins has every extra that ships with ewe.
 EOF
