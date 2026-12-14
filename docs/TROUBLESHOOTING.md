@@ -86,6 +86,12 @@ it runs. This one is for the ISO, the installer and the first boots.
   any `ttf-font` and pacman took its first offer. Harmless (`sudo pacman
   -Rs gnu-free-fonts` removes it); 0.19 names `noto-fonts`, which ewe
   depends on anyway, in the same run.
+- **"There are 5 providers available for org.freedesktop.secrets" in the
+  log, and an app called chipass on the new system** — ISO 0.18 and older
+  (and the live session of those images): Nextcloud's client needs a secret
+  service, and pacman took its first offer, chipass, a whole password
+  manager, beside the gnome-keyring ewe uses. `sudo pacman -Rs chipass`
+  (gnome-keyring stays: ewe depends on it); 0.19 names gnome-keyring.
 - **The installer window has no close button** — it has no title bar; since
   0.19 *Quit* at the bottom of the steps closes it (before the install).
   On 0.18 and older: Super+Q, or the dock's window menu.

@@ -171,7 +171,8 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       ewe-apps ewe-mail ewe-settings ewe-sync komble-arch` all answer;
       `pacman -Q ewe-browser` does not; `pacman -Qi ewe-safe` says
       *Explicitly installed*; no `gnu-free-fonts` (noto-fonts claims
-      ewe Web's `ttf-font`)
+      ewe Web's `ttf-font`) and no `chipass` (gnome-keyring claims
+      `org.freedesktop.secrets`) — on the live session too
 - [ ] as the user: `xdg-settings get default-web-browser` says
       `ewe-web.desktop`; the launcher lists ewe Safe and ewe Mobile with the
       other apps
