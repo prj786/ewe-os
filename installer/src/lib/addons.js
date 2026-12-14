@@ -36,6 +36,8 @@ export function glyphFor(icon) {
 // dock, the bar) before what you connect. Unknown categories follow, sorted.
 const CATEGORY_ORDER = ["Desktop", "Media", "Files", "System", "Network", "Connections", "Communication", "Security"];
 
+const byName = (a) => String(a.name || a.id).toLowerCase();
+
 export function groupAddons(list) {
   const groups = new Map();
   for (const a of list || []) {
@@ -51,7 +53,9 @@ export function groupAddons(list) {
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([category, items]) => ({
       category,
-      items: items.slice().sort((x, y) => (x.name || x.id).localeCompare(y.name || y.id)),
+      // by name as people read it: case does not count, so "ewe Safe" sits
+      // before "Passwords" (WebKitGTK's localeCompare put every capital first)
+      items: items.slice().sort((x, y) => byName(x).localeCompare(byName(y), "en", { sensitivity: "base" })),
     }));
 }
 
