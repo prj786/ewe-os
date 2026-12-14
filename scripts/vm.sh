@@ -41,6 +41,14 @@
 #   EWE_VM_GA_TIMEOUT seconds a `ga` command may take (60)
 #   EWE_VM_DRYRUN=1   print the QEMU command line and stop: nothing is checked,
 #                     created or started
+#   EWE_VM_GRAB_HOVER=1  the window (--gui, --video, and reboot-disk with
+#                     either) takes the keyboard while the pointer is over it
+#                     (QEMU's grab-on-hover), so Super+D and the guest's other
+#                     shortcuts reach the guest. The trade-off: the HOST's own
+#                     Super shortcuts do not work while the pointer is over the
+#                     window; moving it off gives the keyboard back. Off by
+#                     default (then Ctrl+Alt+G grabs and releases by hand).
+#                     No effect without a window
 #
 # Gotchas encoded here (docs/TESTING.md):
 #   * -device virtio-vga, NOT virtio-gpu-pci: gpu-pci's screendump is black.
@@ -214,6 +222,15 @@ boot() { # boot <cdrom-args...>
         window=1; sound=1; title=(-name ewe)
         if [ "$DRYRUN" != 1 ] && [ "$(stat -f -c %T "$WORK" 2>/dev/null)" = tmpfs ]; then
             die "$WORK is in memory (tmpfs) and an install writes about 10 GB to the target disk — export EWE_VM_DIR=~/vm/ewe-video (any folder on a real disk) first"
+        fi
+    fi
+    # EWE_VM_GRAB_HOVER=1: the keyboard follows the pointer into the window
+    # (the header's knob list says what it costs the host)
+    if [ "${EWE_VM_GRAB_HOVER:-0}" = 1 ]; then
+        if [ "$window" = 1 ]; then
+            display[1]="${display[1]},grab-on-hover=on"
+        else
+            echo "note: EWE_VM_GRAB_HOVER needs a window (--gui or --video); ignored" >&2
         fi
     fi
     local dev="$vga"

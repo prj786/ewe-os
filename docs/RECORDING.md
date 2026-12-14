@@ -105,6 +105,13 @@ A whole new install: `scripts/vm.sh down && scripts/vm.sh wipe`, then `up`.
 - **Ctrl+Alt+G** is QEMU's keyboard grab: Super and the other shortcuts of
   the host's own desktop should reach the guest only while it is on. The same
   keys give the keyboard back.
+- **Or let the pointer decide:** `EWE_VM_GRAB_HOVER=1` (with `--gui`,
+  `--video`, and `reboot-disk` with either) turns on QEMU's grab-on-hover —
+  the window takes the keyboard whenever the pointer is over it, so Super+D
+  and the rest of the guest's shortcuts just work, and moving the pointer off
+  the window gives the keyboard back. The trade-off: while the pointer is over
+  the window, the host's own Super shortcuts do not work (move it off first).
+  Off by default.
 - **The installed system goes idle**: dim after 280 s without input, lock at
   300 s, suspend at 15 minutes. The live session never does.
 - The pointer hides after 5 s without movement; blur is off in every VM (the
