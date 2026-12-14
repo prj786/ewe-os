@@ -32,7 +32,9 @@ export const choices = writable({
   hostname: "ewe",
   realName: "",
   username: "",
+  usernameTouched: false,  // typed in by hand: no longer follows the name
   password: "",
+  password2: "",           // typed again — a typo here would lock the owner out of the new computer
   // ── first-party plugins (ewe 0.25: opt-in, nothing pre-checked; the UI
   // says "Plugins", the key stays `addons`). Ids out of the live payload's
   // bundle.json; installed for the new user after ewe-setup, each one

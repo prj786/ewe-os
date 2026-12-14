@@ -9,6 +9,7 @@
   import { choices, step, reached, run, visibleSteps, addonsCatalog, langData, indexOf } from "./lib/state.js";
   import { layoutStrings, suggestLayouts, enginesFor } from "./lib/lang.js";
   import { curatedCategories } from "./lib/curated.js";
+  import { usernameProblem, hostnameProblem, passwordProblem } from "./lib/validate.js";
   import Icon from "./lib/Icon.svelte";
   import { G } from "./lib/glyphs.js";
   import mark from "./assets/ewe-mark-bold.svg?raw";
@@ -42,12 +43,12 @@
     if (isMock) {
       if (params.has("pick")) $choices.addons = params.get("pick").split(",").filter(Boolean);
       if (params.has("user")) {
-        $choices.realName = "Dolly Sheep"; $choices.username = "dolly"; $choices.password = "baa!";
+        $choices.realName = "Dolly Sheep"; $choices.username = "dolly"; $choices.password = $choices.password2 = "baa!";
       }
       if (params.get("step") === "summary" || params.get("step") === "install") {
         $choices.disk = { path: "/dev/nvme0n1", size: "476.9G", model: "Samsung SSD 980 PRO 500GB" };
         $choices.timezone = "Europe/Berlin"; $choices.tzConfident = true; $choices.online = params.get("net") !== "off";
-        $choices.realName = "Dolly Sheep"; $choices.username = "dolly"; $choices.password = "baa!";
+        $choices.realName = "Dolly Sheep"; $choices.username = "dolly"; $choices.password = $choices.password2 = "baa!";
         $choices.hibernate = params.has("battery");
       }
       if (params.has("step")) {
@@ -110,7 +111,9 @@
     network: c.online,   // the install downloads everything — no network, no erase
     timeplace: c.timezone !== "" && (c.tzConfident || c.tzConfirmed),
     disk: c.disk !== null,
-    user: c.username !== "" && c.password.length >= 4,
+    // the helper's own rules, checked here: a name it refuses used to stop
+    // the install after the disk was already erased
+    user: !usernameProblem(c.username) && !passwordProblem(c.password, c.password2) && !hostnameProblem(c.hostname),
     cloud: !c.signingIn,  // signed in or skipped — both are fine; not while the browser step waits
     addons: true,        // nothing picked is a fine answer
     apps: true,          // the same
