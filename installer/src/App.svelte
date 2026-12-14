@@ -202,7 +202,7 @@
             <button class="ewe-btn ewe-btn--primary ewe-btn--lg" disabled={!canNext} onclick={next}>Next</button>
           {/if}
         {:else if $run.status === "running"}
-          <span class="foot__hint">Keep the computer on and plugged in. This takes about ten minutes.</span>
+          <span class="foot__hint">Keep the computer on and plugged in.</span>
         {:else if $run.status === "done"}
           <span class="foot__hint">Remove the USB stick when the screen goes dark.</span>
           <button class="ewe-btn ewe-btn--primary ewe-btn--lg" onclick={() => $run.reboot?.()}>Restart now</button>
