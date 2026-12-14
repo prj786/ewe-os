@@ -5,6 +5,7 @@
   // a footer that offered only Back.
   import { choices, addonsCatalog, langData } from "../state.js";
   import { groupLanguages, regionLabel, localeLabel, enginesFor } from "../lang.js";
+  import { includedNames, extraRepoApps } from "../firstparty.js";
   import { diskSize, diskTitle } from "../disks.js";
   import Icon from "../Icon.svelte";
   import { G } from "../glyphs.js";
@@ -16,7 +17,7 @@
   $: fmtRow = rows.find((r) => r.locale === c.formats) || null;
   $: engine = (($langData.ime || []).find((e) => e.id === c.ime[0])) || null;
   $: hasEngines = enginesFor(c.langCode, $langData.ime).length > 0;
-  $: repoApps = c.apps.filter((a) => a.source === "repo").map((a) => a.name);
+  $: repoApps = extraRepoApps(c.apps).map((a) => a.name);
   $: laterApps = c.apps.filter((a) => a.source !== "repo").map((a) => a.name);
   // the picked plugins by name, in the catalogue's order (ids only if the
   // catalogue vanished — it cannot, but the Summary must never show nothing)
@@ -67,12 +68,15 @@
       {/if}
     </dd>
 
+    <dt>ewe's apps</dt>
+    <dd>{includedNames()}</dd>
+
     {#if $addonsCatalog !== null && $addonsCatalog.length > 0}
       <dt>Plugins</dt>
       <dd>{addonNames.length ? addonNames.join(", ") : "none — add them later in Komble → Plugins"}</dd>
     {/if}
 
-    <dt>Apps</dt>
+    <dt>More apps</dt>
     <dd>
       {#if repoApps.length === 0 && laterApps.length === 0}none — Komble has them any time{:else}
         {repoApps.join(", ")}{repoApps.length && laterApps.length ? "; " : ""}{laterApps.length ? `${laterApps.join(", ")} waiting in Komble after sign-in` : ""}

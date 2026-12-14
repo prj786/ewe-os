@@ -6,22 +6,20 @@
   // the first sign-in ("Apps you picked while installing ewe"), and every AUR
   // one still goes through Komble's PKGBUILD review. Apps ewe already ships
   // are left out. Nothing picked is a fine answer.
-  // First on the screen: ewe's own opt-in apps (lib/firstparty.js) — ewe
-  // Mobile, and ewe Safe where the Plugins screen does not already offer it.
-  // Unchecked like everything else; they install from [ewe] with the system.
-  import { choices, addonsCatalog } from "../state.js";
+  // ewe's own apps are not picks (0.19): every install has all of them, and
+  // the screen says so in one line (lib/firstparty.js).
+  import { choices } from "../state.js";
   import { curatedCategories } from "../curated.js";
-  import { firstPartyApps, firstPartyCategory } from "../firstparty.js";
+  import { includedNames, INCLUDED_PACKAGES } from "../firstparty.js";
   import Icon from "../Icon.svelte";
   import { G } from "../glyphs.js";
 
-  // ewe ships these already (curated marks them "Ships with ewe")
-  const shipped = (a) => /ships with ewe/i.test(a.note || "");
-  const curated = curatedCategories
+  // ewe ships these already (curated marks them "Ships with ewe"), and ewe's
+  // own apps never appear twice
+  const shipped = (a) => /ships with ewe/i.test(a.note || "") || INCLUDED_PACKAGES.includes(a.pkg);
+  const cats = curatedCategories
     .map((c) => ({ ...c, apps: c.apps.filter((a) => !shipped(a)) }))
     .filter((c) => c.apps.length);
-  $: own = firstPartyApps($addonsCatalog);
-  $: cats = own.length ? [{ ...firstPartyCategory, apps: own }, ...curated] : curated;
 
   let filter = "all";
   $: shown = filter === "all" ? cats : cats.filter((c) => c.id === filter);
@@ -39,10 +37,12 @@
   <header class="page__head">
     <h1 class="page__title">Apps</h1>
     <p class="page__desc">
-      Pick a few apps to have from the first day, or none. The ones from Arch install with the system; the ones
+      Pick a few more apps to have from the first day, or none. The ones from Arch install with the system; the ones
       marked <span class="ewe-badge">Komble</span> wait in Komble when you first sign in, one click each.
     </p>
   </header>
+
+  <p class="included"><Icon cp={G.check} /><span>Every install comes with ewe's own apps: {includedNames()}.</span></p>
 
   <div class="chips" role="tablist" aria-label="Categories">
     <button class="ewe-tag {filter === 'all' ? 'is-selected' : ''}" role="tab" aria-selected={filter === "all"} onclick={() => (filter = "all")}>All</button>
@@ -79,6 +79,17 @@
 </div>
 
 <style>
+  .included {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-s);
+    margin: 0;
+    color: var(--text-secondary);
+  }
+  .included > :global(.ewe-icon) {
+    margin-top: var(--space-xxs);
+    color: var(--accent-text);
+  }
   .chips {
     display: flex;
     flex-wrap: wrap;

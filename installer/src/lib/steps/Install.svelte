@@ -9,6 +9,7 @@
   import { call, listen } from "../backend.js";
   import { choices, run, langData } from "../state.js";
   import { layoutStrings, imePackages } from "../lang.js";
+  import { extraRepoApps } from "../firstparty.js";
   import { followTail } from "../follow.js";
   import { stepLabel, stepWeight, logLine } from "../progress.js";
   import Icon from "../Icon.svelte";
@@ -54,8 +55,10 @@
       const langPkgs = [...imePackages(c.ime, $langData.ime), ...(c.dict ? [c.dict.package] : [])];
       // plain English on a US keyboard needs none of it: the verb is skipped
       const language = c.ime.length || c.dict || layouts !== "us" || variants !== "";
-      const repoApps = c.apps.filter((a) => a.source === "repo").map((a) => a.pkg);
+      // ewe's own apps come with the layer (ewe-install's EWE_PACKAGES): never asked for again here
+      const repoApps = extraRepoApps(c.apps).map((a) => a.pkg);
       const laterApps = c.apps.filter((a) => a.source !== "repo").map((a) => `${a.source}:${a.pkg}`);
+      const apps = repoApps.length || laterApps.length;
       seq = [
         ["partition", [c.disk.path, c.fs, erase], null],
         ["mkfs", [c.disk.path, c.fs, erase], null],
@@ -68,6 +71,7 @@
         ["setkeymap", [layouts, variants], null],
         ["sethostname", [c.hostname], null],
         ["user", [c.realName, c.username], c.password],
+        // the ewe package, and ewe Safe and ewe Mobile beside it (0.19)
         ["layer", [], null],
         // a full -Syu in the target so first boot owes nothing; before
         // bootloader, which reads the final kernel + microcode
@@ -79,7 +83,7 @@
         ...(language ? [["language", [c.username, layouts, variants, c.ime.join(","), c.dict?.name || "", langPkgs.join(",")], null]] : []),
         // apps for day one: repo apps now; AUR / AppImage picks (and any repo
         // app that could not be installed) go to Komble's picks file
-        ...(c.apps.length ? [["apps", [c.username, repoApps.join(","), ...laterApps], null]] : []),
+        ...(apps ? [["apps", [c.username, repoApps.join(","), ...laterApps], null]] : []),
         // the ewe account: the app password into the new login keyring and,
         // when the account has a backup and the user kept "bring it back",
         // the account's ewe.conf in place of the fresh one — before the
