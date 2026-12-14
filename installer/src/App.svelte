@@ -46,7 +46,7 @@
         $choices.realName = "Dolly Sheep"; $choices.username = "dolly"; $choices.password = $choices.password2 = "baa!";
       }
       if (params.get("step") === "summary" || params.get("step") === "install") {
-        $choices.disk = { path: "/dev/nvme0n1", size: "476.9G", model: "Samsung SSD 980 PRO 500GB" };
+        $choices.disk = { path: "/dev/nvme0n1", size: "476.9G", model: "Samsung SSD 980 PRO 500GB", tran: "nvme" };
         $choices.timezone = "Europe/Berlin"; $choices.tzConfident = true; $choices.online = params.get("net") !== "off";
         $choices.realName = "Dolly Sheep"; $choices.username = "dolly"; $choices.password = $choices.password2 = "baa!";
         $choices.hibernate = params.has("battery");

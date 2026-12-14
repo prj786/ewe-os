@@ -17,7 +17,7 @@
       failed = true;
     }
     if (disks.length === 1 && !$choices.disk)
-      $choices.disk = { path: disks[0].path, size: disks[0].size, model: disks[0].model };
+      $choices.disk = { path: disks[0].path, size: disks[0].size, model: disks[0].model, tran: disks[0].tran };
   });
 </script>
 
@@ -39,7 +39,7 @@
     {#each disks || [] as d (d.path)}
       {@const sel = $choices.disk?.path === d.path}
       <button class="ewe-choice {sel ? 'is-selected' : ''}" role="radio" aria-checked={sel}
-              onclick={() => ($choices.disk = { path: d.path, size: d.size, model: d.model })}>
+              onclick={() => ($choices.disk = { path: d.path, size: d.size, model: d.model, tran: d.tran })}>
         <span class="ewe-choice__icon"><Icon cp={G.drive} /></span>
         <span class="ewe-choice__text">
           <span class="ewe-choice__title">{diskTitle(d)}</span>
