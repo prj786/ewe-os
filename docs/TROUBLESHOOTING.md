@@ -149,11 +149,13 @@ it runs. This one is for the ISO, the installer and the first boots.
   since 0.19 every install has them. The `ewe` package does not depend on
   them on purpose: an upgrade never installs them on a computer whose owner
   left them out.
-- **ewe Browser is still there** — a computer installed before ewe 0.54
-  keeps the Electron ewe Browser next to ewe Web, the browser since then
-  (nothing removes it by itself; its data stays yours). ISO 0.19 and the
-  installs it makes carry ewe Web only. When you no longer need it:
-  `sudo pacman -Rns ewe-browser`.
+- **ewe Browser is still there** — the Electron ewe Browser is retired:
+  ewe 0.57.1 replaces it, so `sudo pacman -Syu` asks "Replace ewe-browser
+  with ewe/ewe?" (yes is the default) and removes it, and `[ewe]` no longer
+  serves it. ewe Web is the browser. Its data stays yours in
+  `~/.config/ewe-browser` (pacman never touches your home folder); delete
+  that folder when you no longer need it. ISO 0.19 and the installs it
+  makes never had it.
 - **Typing in Japanese/Chinese/… does nothing** — Ctrl+Space turns the input
   method on (the bar's keyboard indicator shows its mark). `ewe-ime status`
   says whether fcitx5 and the engine are installed (`missing`) and on. If
