@@ -200,7 +200,8 @@ pre {
     overflow-y: auto;
   }
   /* one column, at most 640px, left-aligned in the pane like a Settings page;
-     the footer's buttons line up with its right edge */
+     the footer's buttons line up with its right edge — the same edge on every
+     step, the wide ones too, so Next never moves */
   .page {
     box-sizing: border-box;
     max-width: calc(var(--panel-lg) + 2 * var(--space-lg) + var(--space-md));
@@ -242,9 +243,6 @@ pre {
     align-items: center;
     gap: var(--space-s);
     padding: calc(var(--space-s) + var(--space-xs)) var(--space-lg);
-  }
-  .foot__row--wide {
-    max-width: calc(var(--panel-lg) + 6 * var(--space-lg));
   }
   .foot__hint {
     flex: 1;

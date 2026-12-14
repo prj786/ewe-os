@@ -141,6 +141,16 @@
     if (canNext) step.update((n) => n + 1);
   }
   const back = () => step.update((n) => Math.max(0, n - 1));
+
+  // One scrolling pane for every step: a new step starts at its top (the
+  // Apps screen opened halfway down after the Plugins list had been
+  // scrolled — 0.19 QEMU pass)
+  let scroller;
+  let shownKey = "";
+  $: if (scroller && current.key !== shownKey) {
+    shownKey = current.key;
+    scroller.scrollTop = 0;
+  }
   const diskName = (d) => d?.path || "the disk";
 </script>
 
@@ -176,11 +186,11 @@
 
   <!-- the step, on one raised pane; the footer is the way forward -->
   <main class="pane">
-    <div class="pane__scroll">
+    <div class="pane__scroll" bind:this={scroller}>
       <svelte:component this={COMPONENTS[current.key]} />
     </div>
     <div class="foot">
-      <div class="foot__row {current.key === 'apps' || installing ? 'foot__row--wide' : ''}">
+      <div class="foot__row">
         {#if !installing}
           <button class="ewe-btn ewe-btn--secondary ewe-btn--lg" disabled={$step === 0} onclick={back}>Back</button>
           {#if current.key === "summary"}
