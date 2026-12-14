@@ -43,15 +43,32 @@ installer/tests/helper-test.sh
 node installer/tests/follow-test.mjs
 # every plugin of a payload has the DE's glyph
 node installer/tests/glyphs-test.mjs <ewe>/plugins
-# ewe's own opt-in apps: offered once
-node installer/tests/firstparty-test.mjs <ewe>/plugins
+# ewe's own apps: all ten on every install, none twice, no ewe Browser
+# (.PKGINFO: tar -xOf ewe-*.pkg.tar.zst .PKGINFO > /tmp/ewe.PKGINFO)
+node installer/tests/firstparty-test.mjs <ewe>/plugins [<ewe .PKGINFO>]
+# Your login's checks, a disk's words, the Install screen's step names
+node installer/tests/ui-test.mjs
 # the login screen ewe-install lays down, per payload
 installer/tests/greeter-test.sh <ewe package or tree> …
-# the installer builds; Komble's curated list is the current one
+# the installer builds; Komble's curated list and ewe's design system
+# (tokens.css, components.css) are the current ones
 ( cd installer && npm ci && npm run build \
-    && scripts/sync-curated.sh --check [path/to/komble-arch] )
+    && scripts/sync-curated.sh --check [path/to/komble-arch] \
+    && scripts/sync-design.sh --check [path/to/ewe] )
 ( cd installer/src-tauri && cargo test )
 ```
+
+**Looking at every screen without an ISO** (0.19): `cd installer && npm run
+dev`, then open `http://localhost:5175/?mock&step=<key>` — `language`,
+`keyboard`, `network`, `timeplace`, `disk`, `user`, `cloud`, `addons`,
+`apps`, `summary`, `install`. `lib/mock.js` answers every command; its knobs:
+`&lang=ka_GE.UTF-8`, `&pick=ewe.dock,ewe.media`, `&apps=steam,spotify`,
+`&user` (a filled-in login), `&signed` / `&backup=none` / `&login=wrong`
+(the account), `&net=off|wifi|portal`, `&disks=none|one`, `&tz=unsure|none`,
+`&battery`, and `&install=done|fail` (the Install screen runs through in a
+few seconds and ends that way; without it, it stays on its first step). The
+screens render in WebKitGTK exactly as in a plain browser; a shot without a
+window: GTK + WebKit2 4.1's `get_snapshot` in `WLR_BACKENDS=headless cage`.
 
 `greeter-test.sh` runs `setup_greeter` in an offline Arch container (podman)
 against each payload you give it — the package `[ewe]` serves and the next
@@ -119,6 +136,48 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       Summary lists language, keyboards, formats, spelling, typing, apps
 - [ ] plain English + US keyboard: the install log has no `language` step
 
+## 0.19 — every ewe app, ewe Web, the installer's UI
+
+- [ ] the installer wears ewe's design system: Ewe Dark surfaces, the
+      ewellow accent (no blue anywhere), Geist; the ewe mark beside
+      *Install ewe* at the top of the rail; every tile's glyph centred in
+      its box; the installer's window has the sheep in the dock, not a gear
+- [ ] the rail: a check on every answered step; after Back, the later
+      steps keep their check and a click opens them (not past a step that
+      no longer holds — offline, Network stops it); *Quit* closes the
+      window before the install and is gone during it
+- [ ] Language: the list fills the window's height (more than five rows
+      at 1920x1080), the picked language is in view
+- [ ] Time & place: no alias zones (no Asia/Ulan_Bator next to
+      Asia/Ulaanbaatar, no Asia/Thimbu); a sentence under the field says
+      where the zone came from
+- [ ] Disk: a virtual disk reads "Virtual disk", /dev/vda once, "40 GB";
+      the stick the ISO booted from is not offered
+- [ ] Your login: "2pac", "root", "git" and "My PC" are refused with a
+      sentence and Next waits (the computer name field turns "My PC" into
+      my-pc as it is typed); the password is asked twice; a username typed
+      by hand survives Back and Next
+- [ ] Plugins: every description is whole (no "…")
+- [ ] Apps: no *From ewe* tiles; one line names ewe Web, ewe Files, ewe
+      Player, ewe Viewer, ewe Mail, ewe Safe, ewe Mobile, ewe Sync, ewe
+      Settings and Komble; no app name is cut short
+- [ ] Summary: the *ewe's apps* row names the same ten; *Erase /dev/… and
+      install ewe* is in the footer, in sight at 900x640 without scrolling
+- [ ] Install: a progress bar with the step in words and "n of N"; no
+      `{"log":"",…}` lines in the log; Done says *ewe is installed* with
+      *Restart now* in the footer; pulled cable before the start: *No
+      internet connection*, *Nothing was erased*, *Back to Network*
+- [ ] on the installed disk: `pacman -Q ewe-safe ewe-mobile ewe-web
+      ewe-apps ewe-mail ewe-settings ewe-sync komble-arch` all answer;
+      `pacman -Q ewe-browser` does not; `pacman -Qi ewe-safe` says
+      *Explicitly installed*; no `gnu-free-fonts` (noto-fonts claims
+      ewe Web's `ttf-font`)
+- [ ] as the user: `xdg-settings get default-web-browser` says
+      `ewe-web.desktop`; the launcher lists ewe Safe and ewe Mobile with the
+      other apps
+- [ ] the live session: `pacman -Q ewe-browser` does not answer; the
+      dock's browser is ewe Web
+
 ## Install path
 
 - [ ] QEMU with a blank virtio disk: run "Install ewe" (or `ewe-install`),
@@ -127,10 +186,9 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       each with its own glyph (Window switcher: a window, not the puzzle
       piece; Clipboard & emoji: a clipboard, not scissors);
       pick 2–3 (say the dock, clipboard, music); the Summary names them
-- [ ] Apps opens with *From ewe*: ewe Mobile, unchecked — and no ewe Safe
-      there (the Plugins screen offers it). Picked, the Summary lists ewe
-      Mobile with the apps and `pacman -Q ewe-mobile` answers on the
-      installed disk
+- [ ] Apps names ewe's own apps in one line, nothing to tick (0.19; until
+      0.18 ewe Mobile was an unchecked *From ewe* tile); the Summary's
+      *ewe's apps* row repeats them
 - [ ] the Install screen's log follows its last line; scrolled up, it stays
       put; scrolled back to the end, it follows again
 - [ ] the install log has no `error:` line and no "errors were encountered

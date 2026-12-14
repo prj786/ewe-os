@@ -43,8 +43,9 @@ it runs. This one is for the ISO, the installer and the first boots.
 ## The installer
 
 - **"No disk"** — the disk list shows whole disks only. An NVMe drive
-  appears as `nvme0n1`; USB sticks (including the one you booted) are
-  hidden. Check `lsblk` on tty3.
+  appears as `nvme0n1`; USB sticks are hidden, and since 0.19 so is the
+  disk the live system booted from, even a USB SSD that calls itself fixed
+  (`findmnt /run/archiso/bootmnt` on tty3 names it). Check `lsblk` on tty3.
 - **Next is greyed out on the Network screen** — the installer refuses to
   continue until NetworkManager reports *full* connectivity. Join a Wi-Fi
   network from the list (passwords are 8+ characters), or plug in a cable.
@@ -56,14 +57,32 @@ it runs. This one is for the ISO, the installer and the first boots.
   disagreed or the network was down. Pick the zone by hand; the choice is
   saved as manual (`/etc/ewe/manual-timezone`) and can be changed later in
   Settings → Time & Place.
-- **"Lost the connection — go back to Network"** — the last check before
-  the disk is touched failed. Nothing was erased; reconnect and press
-  Install again.
+- **"No internet connection"** (0.18: "Lost the connection — go back to
+  Network") — the last check before the disk is touched failed. Nothing was
+  erased; *Back to Network*, reconnect, then the rail's *Summary* (or Next)
+  and install again.
+- **"invalid username" / "invalid hostname" after the disk was erased** —
+  ISO 0.18 and older let a username starting with a digit ("2pac") or a
+  computer name with capitals or spaces ("My PC") through to the install,
+  which then stopped at the helper's own check. 0.19 refuses them on *Your
+  login*. With an older stick: lowercase letters and digits, a letter first,
+  and `Try again`.
+- **The time zone list has Asia/Ulan_Bator next to Asia/Ulaanbaatar** —
+  ISO 0.18 and older listed tzdata's old alias names too; either one works
+  (they are the same zone). 0.19 lists each zone once.
 - **"pacstrap failed" / "the ewe layer failed"** — the download died
   mid-install (network, a mirror, the `[ewe]` repo). The message is the
-  helper's own; the log above it has the last lines from pacman. Press
-  **Retry**: the disk is partitioned again from scratch, nothing is left
-  half-done. **Back** returns to the Summary.
+  helper's own; the log under it has the last lines from pacman. Press
+  **Try again**: the disk is partitioned again from scratch, nothing is left
+  half-done. **Back to the summary** returns to the Summary.
+- **"There are 11 providers available for ttf-font" in the log, and
+  gnu-free-fonts on the new system** — ISO 0.18 and older: ewe Web asks for
+  any `ttf-font` and pacman took its first offer. Harmless (`sudo pacman
+  -Rs gnu-free-fonts` removes it); 0.19 names `noto-fonts`, which ewe
+  depends on anyway, in the same run.
+- **The installer window has no close button** — it has no title bar; since
+  0.19 *Quit* at the bottom of the steps closes it (before the install).
+  On 0.18 and older: Super+Q, or the dock's window menu.
 - **"Erase" confirmation** — there is no dual-boot mode. The chosen disk is
   wiped entirely. Keep other disks unplugged if in doubt.
 
@@ -112,6 +131,17 @@ it runs. This one is for the ISO, the installer and the first boots.
 
 ## Language, typing and apps
 
+- **ewe Safe or ewe Mobile is missing** — computers installed from ISO 0.18
+  or older got them only when picked (ewe Mobile on the Apps screen, ewe
+  Safe through its plugin). `sudo pacman -S ewe-safe ewe-mobile` adds both;
+  since 0.19 every install has them. The `ewe` package does not depend on
+  them on purpose: an upgrade never installs them on a computer whose owner
+  left them out.
+- **ewe Browser is still there** — a computer installed before ewe 0.54
+  keeps the Electron ewe Browser next to ewe Web, the browser since then
+  (nothing removes it by itself; its data stays yours). ISO 0.19 and the
+  installs it makes carry ewe Web only. When you no longer need it:
+  `sudo pacman -Rns ewe-browser`.
 - **Typing in Japanese/Chinese/… does nothing** — Ctrl+Space turns the input
   method on (the bar's keyboard indicator shows its mark). `ewe-ime status`
   says whether fcitx5 and the engine are installed (`missing`) and on. If
