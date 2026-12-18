@@ -519,6 +519,19 @@ ported from Tauri to libewe belongs on a new computer.
       path's first run (docs/RECORDING.md)
 - [ ] the owner's look at the new installer, and a bare-metal install
 
+## 0.19.1-beta — the live session's apps are current (2026-12-18)
+
+The same image as 0.19.0, built again from today's `[ewe]` and Arch: the
+live session carries ewe Files from ewe-apps 0.9.2 (a dialog shows in its own
+window only) and Komble 0.29.3 (one window when it is opened again). An
+install always took its packages from the network, so a computer installed
+from 0.19.0 gets the same apps on `pacman -Syu`.
+
+- [x] `scripts/vm.sh`: `EWE_VM_GRAB_HOVER=1` — the window takes the keyboard
+      while the pointer is over it (ewe-os#26)
+- [ ] QEMU pass on the CI-built test ISO: the live session, one install,
+      the installed disk
+
 ## 1.0.0 — "Dolly" · the release
 
 No suffix, no beta tag — the official ewe OS. Named for the sheep that
