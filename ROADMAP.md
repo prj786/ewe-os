@@ -529,8 +529,18 @@ from 0.19.0 gets the same apps on `pacman -Syu`.
 
 - [x] `scripts/vm.sh`: `EWE_VM_GRAB_HOVER=1` — the window takes the keyboard
       while the pointer is over it (ewe-os#26)
-- [ ] QEMU pass on the CI-built test ISO: the live session, one install,
-      the installed disk
+- [x] **QEMU pass** on the CI-built test ISO (run 50295027367, 2,685,173,760
+      bytes, UEFI, headless `vm.sh`): the live session boots to the desktop
+      with the installer open; it carries ewe 0.57.2, ewe-apps 0.9.2 and
+      komble-arch 0.29.3; cowspace 2.0G, `eep-driver.timer` masked, the
+      network up, `pacman -Syup` resolves against `[ewe]`. One install with
+      the defaults (no account, plugins or apps) ran all eleven steps; the
+      disk boots to the login screen, signs in to the Welcome card, and has
+      ewe 0.57.2, ewe-apps 0.9.2, komble-arch 0.29.3, ewe-settings 0.29.2,
+      ewe-sync 0.19.2, ewe-safe 0.6.0, ewe-mobile 0.3.0, ewe-mail 0.2.0,
+      ewe-web 0.2.1 and eep 0.6.0 — no ewe-browser, gnu-free-fonts or
+      chipass; the default browser is `ewe-web.desktop` (checked on tty3:
+      an installed disk has no guest agent)
 
 ## 1.0.0 — "Dolly" · the release
 
