@@ -567,6 +567,14 @@ waits for its daemon on a slow start) and eep 0.6.1 (the watcher of
 `/Applications` survives the cards of the first login). The installer itself
 is unchanged.
 
+- [x] QEMU pass on the CI-built test ISO (run 52296872995): the live session
+      twice, with 4 CPUs and with 1 CPU and the image read at 15 MB/s. The
+      wallpaper's daemon needed 8 and 9 s and the picture came; the first
+      login wrote 28 cards and eep-refresh.path looked twice and went on.
+      The 0.19.2 disk, upgraded with `pacman -Syu`: a path unit that had
+      failed started again, and a sign-in with the daemon 5 s late has its
+      wallpaper. No new install in this pass: the installer is 0.19.2's
+
 ## 1.0.0 — "Dolly" · the release
 
 No suffix, no beta tag — the official ewe OS. Named for the sheep that
