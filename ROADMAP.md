@@ -554,10 +554,26 @@ unchanged: its copies of ewe's design system and Komble's list are current.
       session, one install with the Dock and Insomnia, the installed disk
       twice. On it, Insomnia kept idle away after its display went and came
       back and after a real suspend, and off and on still worked
-- [ ] not new, seen in the pass: at the first login eep-refresh.path stops
+- [x] not new, seen in the pass: at the first login eep-refresh.path stops
       ("start-limit-hit": 27 cards written at once) until the next start;
       on a slow start the live wallpaper can stay a flat colour
-      (wallpaper.sh waits 0.4 s for its daemon and does not try again)
+      (wallpaper.sh waits 0.4 s for its daemon and does not try again).
+      Both fixed in 0.19.3
+
+## 0.19.3-beta — a slow start and a first login leave nothing broken (2026-12-28)
+
+The same image, built again from today's `[ewe]`: ewe 0.57.5 (the wallpaper
+waits for its daemon on a slow start) and eep 0.6.1 (the watcher of
+`/Applications` survives the cards of the first login). The installer itself
+is unchanged.
+
+- [x] QEMU pass on the CI-built test ISO (run 52296872995): the live session
+      twice, with 4 CPUs and with 1 CPU and the image read at 15 MB/s. The
+      wallpaper's daemon needed 8 and 9 s and the picture came; the first
+      login wrote 28 cards and eep-refresh.path looked twice and went on.
+      The 0.19.2 disk, upgraded with `pacman -Syu`: a path unit that had
+      failed started again, and a sign-in with the daemon 5 s late has its
+      wallpaper. No new install in this pass: the installer is 0.19.2's
 
 ## 1.0.0 — "Dolly" · the release
 
