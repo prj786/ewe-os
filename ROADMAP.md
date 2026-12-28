@@ -542,6 +542,23 @@ from 0.19.0 gets the same apps on `pacman -Syu`.
       chipass; the default browser is `ewe-web.desktop` (checked on tty3:
       an installed disk has no guest agent)
 
+## 0.19.2-beta — Insomnia after the lid, ewe Mail 0.3 (2026-12-28)
+
+The same image, built again from today's `[ewe]` and Arch. The live session
+carries ewe 0.57.4 (Insomnia holds after the lid was closed and opened;
+settings sync no longer stops for good, 0.57.3) and ewe Mail 0.3.0 (a click
+opens a mail; bold, links and lists when writing). The installer itself is
+unchanged: its copies of ewe's design system and Komble's list are current.
+
+- [x] QEMU pass on the CI-built test ISO (run 52247982094): the live
+      session, one install with the Dock and Insomnia, the installed disk
+      twice. On it, Insomnia kept idle away after its display went and came
+      back and after a real suspend, and off and on still worked
+- [ ] not new, seen in the pass: at the first login eep-refresh.path stops
+      ("start-limit-hit": 27 cards written at once) until the next start;
+      on a slow start the live wallpaper can stay a flat colour
+      (wallpaper.sh waits 0.4 s for its daemon and does not try again)
+
 ## 1.0.0 — "Dolly" · the release
 
 No suffix, no beta tag — the official ewe OS. Named for the sheep that
