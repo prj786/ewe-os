@@ -550,8 +550,14 @@ settings sync no longer stops for good, 0.57.3) and ewe Mail 0.3.0 (a click
 opens a mail; bold, links and lists when writing). The installer itself is
 unchanged: its copies of ewe's design system and Komble's list are current.
 
-- [ ] QEMU pass on the CI-built test ISO: the live session, one install,
-      the installed disk
+- [x] QEMU pass on the CI-built test ISO (run 52247982094): the live
+      session, one install with the Dock and Insomnia, the installed disk
+      twice. On it, Insomnia kept idle away after its display went and came
+      back and after a real suspend, and off and on still worked
+- [ ] not new, seen in the pass: at the first login eep-refresh.path stops
+      ("start-limit-hit": 27 cards written at once) until the next start;
+      on a slow start the live wallpaper can stay a flat colour
+      (wallpaper.sh waits 0.4 s for its daemon and does not try again)
 
 ## 1.0.0 — "Dolly" · the release
 
