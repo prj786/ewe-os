@@ -112,7 +112,8 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       the `ewe.dock` plugin, installed for the live user by
       `ewe-live-deploy` (a fresh account has none since ewe 0.25); "Install
       ewe" sits first in it and the installer opened by itself
-- [ ] folder/app icons render (Reversal) — pink/black tiles = theme missing
+- [ ] folder/app icons render in the scheme's colours (Papirus, painted by
+      `ewe-icons`) — pink/black tiles = theme missing
 - [ ] network up (NetworkManager); Komble opens and loads the AM catalog
 - [ ] `sudo pacman -Syu` resolves against `[ewe]` without errors
 - [ ] leave idle 12+ min: session must NOT lock
