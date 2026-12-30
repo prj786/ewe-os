@@ -5,7 +5,7 @@
   // is applied to this live session at once (App.svelte), so the field below
   // tests the real thing and the password is typed the way the login screen
   // will read it. Layouts and variants come from the live system's xkb
-  // registry — the list ewe Settings offers.
+  // registry — the list Settings offers.
   import { choices, langData } from "../state.js";
   import { NON_LATIN } from "../lang.js";
   import Icon from "../Icon.svelte";

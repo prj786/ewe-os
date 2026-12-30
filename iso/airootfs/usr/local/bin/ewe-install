@@ -3,8 +3,8 @@
 #
 # archinstall does what it's good at (disks, locale, users, bootloader,
 # network); this wrapper then layers the DE onto the mounted target:
-#   [ewe] repo → target pacman.conf · the `ewe` package with ewe Safe and
-#   ewe Mobile beside it (EWE_PACKAGES) · the greeter stack
+#   [ewe] repo → target pacman.conf · the `ewe` package with Safe and
+#   Mobile beside it (EWE_PACKAGES) · the greeter stack
 #   (greetd → cage → Quickshell greeter, exactly install.sh phase 30's
 #   recipe, read from the package payload) · per-user deploy for every human
 #   account · the plugins the user picked — so the installed machine boots
@@ -45,10 +45,10 @@ REPO_STANZA='\n[ewe]\nSigLevel = Required DatabaseRequired\nServer = https://git
 LIVE_PLUGINS="${EWE_PAYLOAD_PLUGINS:-/usr/share/ewe/plugins}"
 # What the ewe layer installs from [ewe], in ONE pacman run with the `ewe`
 # package (0.19): the desktop, and the two apps of ewe's own that it does not
-# depend on. ewe Safe and ewe Mobile are opt-in packages in [ewe] — an
+# depend on. Safe and Mobile are opt-in packages in [ewe] — an
 # upgrade never pushes them onto a machine that left them out — but every
 # NEW install has all of ewe's apps (the rest come as `ewe`'s dependencies:
-# ewe Web, ewe Files/Player/Viewer, ewe Mail, ewe Sync, ewe Settings,
+# Web, Files/Player/Viewer, Mail, Sync, Settings,
 # Komble). The graphical installer's `layer` verb runs this script, so this
 # list is the one place both installers take it from; its Apps screen names
 # the same apps (installer/src/lib/firstparty.js, held together by
@@ -395,7 +395,7 @@ rm -f "$MNT/root/ewe.gpg"
 # are named explicitly for the same reason as the ISO's package list: an
 # unclaimed virtual is resolved by whichever provider pacman offers first —
 # 'jack' would pick jack2 (which conflicts with the pipewire-jack inside
-# ewe's own tree), ewe Web's 'ttf-font' pulled in gnu-free-fonts next to
+# ewe's own tree), Web's 'ttf-font' pulled in gnu-free-fonts next to
 # the Noto that ewe depends on anyway, and qtkeychain's (Nextcloud's)
 # 'org.freedesktop.secrets' pulled in chipass, a whole second password
 # manager, next to the gnome-keyring that ewe depends on and PAM unlocks
@@ -468,10 +468,9 @@ chroot_root bash -s <<CHROOT || die "boot branding failed."
 set -euo pipefail
 dst=/usr/share/plymouth/themes/ewe
 install -d "\$dst"
-# stock spinner frames + our watermark/colours — same trick as phase 35
-[ -d /usr/share/plymouth/themes/spinner ] && cp -f /usr/share/plymouth/themes/spinner/*.png "\$dst"/
-install -m 644 $P/system/plymouth/ewe/watermark.png "\$dst/watermark.png"
-install -m 644 $P/system/plymouth/ewe/ewe.plymouth  "\$dst/ewe.plymouth"
+# the logo building itself, in a loop (+ the stock spinner's password-dialog
+# pictures) — the payload's own copier, the one phase 35 uses
+bash $P/system/plymouth/refresh.sh --files-only $P/system/plymouth/ewe "\$dst"
 install -d /etc/plymouth
 printf '[Daemon]\nTheme=ewe\nShowDelay=0\n' > /etc/plymouth/plymouthd.conf
 if ! grep -qE '^HOOKS=.*\bplymouth\b' /etc/mkinitcpio.conf; then
@@ -520,8 +519,8 @@ cat <<'EOF'
 
   ✓ done — reboot into ewe.
     The greeter lists "Ewe"; log in with the account you created.
-    Every ewe app is there: ewe Web, ewe Files, ewe Player, ewe Viewer,
-    ewe Mail, ewe Safe, ewe Mobile, ewe Sync, ewe Settings and Komble.
+    Every ewe app is there: Web, Files, Player, Viewer,
+    Mail, Safe, Mobile, Sync, Settings and Komble.
     Later: `sudo pacman -Syu` updates the whole desktop; Komble is the store
     and Komble → Plugins has every extra that ships with ewe.
 EOF

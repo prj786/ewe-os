@@ -2,7 +2,7 @@
 # The installer wears ewe's design system (version 3): the token layer and
 # the component classes, both authored in the ewe repo (design/tokens.css,
 # design/components.css) and copied verbatim — the same two files Komble's,
-# ewe Settings' and ewe Sync's Tauri apps carried. Run this after they change
+# Settings' and Sync's Tauri apps carried. Run this after they change
 # in ewe; `--check` only says whether the copies are current (exit 1 when
 # they are not), for the release checklist.
 #

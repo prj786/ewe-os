@@ -2,7 +2,7 @@
 /* The Ewe design system, version 3: the token layer and the component
    classes, both authored in ewe/design/ and copied verbatim
    (scripts/sync-design.sh holds the copies to the source) — the same frame
-   as Komble's and ewe Settings' Tauri apps had. Layered so that Tailwind's
+   as Komble's and Settings' Tauri apps had. Layered so that Tailwind's
    own defaults sit below the tokens, and a utility on an element can still
    adjust an ewe-* class (margins, widths), never the other way round.
    Until 0.19 the installer wore the retired blue, Tailwind's zinc greys and
@@ -146,7 +146,7 @@ pre {
     line-height: 1;
   }
 
-  /* ── the window: rail + one raised pane, like ewe Settings ─────────────── */
+  /* ── the window: rail + one raised pane, like Settings ─────────────── */
   .shell {
     display: flex;
     height: 100%;

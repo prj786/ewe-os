@@ -82,7 +82,7 @@ it runs. This one is for the ISO, the installer and the first boots.
   **Try again**: the disk is partitioned again from scratch, nothing is left
   half-done. **Back to the summary** returns to the Summary.
 - **"There are 11 providers available for ttf-font" in the log, and
-  gnu-free-fonts on the new system** — ISO 0.18 and older: ewe Web asks for
+  gnu-free-fonts on the new system** — ISO 0.18 and older: Web asks for
   any `ttf-font` and pacman took its first offer. Harmless (`sudo pacman
   -Rs gnu-free-fonts` removes it); 0.19 names `noto-fonts`, which ewe
   depends on anyway, in the same run.
@@ -143,8 +143,8 @@ it runs. This one is for the ISO, the installer and the first boots.
 
 ## Language, typing and apps
 
-- **ewe Safe or ewe Mobile is missing** — computers installed from ISO 0.18
-  or older got them only when picked (ewe Mobile on the Apps screen, ewe
+- **Safe or Mobile is missing** — computers installed from ISO 0.18
+  or older got them only when picked (Mobile on the Apps screen,
   Safe through its plugin). `sudo pacman -S ewe-safe ewe-mobile` adds both;
   since 0.19 every install has them. The `ewe` package does not depend on
   them on purpose: an upgrade never installs them on a computer whose owner
@@ -152,25 +152,25 @@ it runs. This one is for the ISO, the installer and the first boots.
 - **ewe Browser is still there** — the Electron ewe Browser is retired:
   ewe 0.57.1 replaces it, so `sudo pacman -Syu` asks "Replace ewe-browser
   with ewe/ewe?" (yes is the default) and removes it, and `[ewe]` no longer
-  serves it. ewe Web is the browser. Its data stays yours in
+  serves it. Web is the browser. Its data stays yours in
   `~/.config/ewe-browser` (pacman never touches your home folder); delete
   that folder when you no longer need it. ISO 0.19 and the installs it
   makes never had it.
 - **Typing in Japanese/Chinese/… does nothing** — Ctrl+Space turns the input
   method on (the bar's keyboard indicator shows its mark). `ewe-ime status`
   says whether fcitx5 and the engine are installed (`missing`) and on. If
-  the Done screen said the typing packages could not be installed, ewe
+  the Done screen said the typing packages could not be installed,
   Settings → Keyboard and mouse → Typing in other languages installs them.
 - **No spell checking in my language** — Arch has dictionaries for about
   twenty languages; for the others the Language screen said so and English
-  is checked. ewe Settings → Language → Spell checking adds one (some come
+  is checked. Settings → Language → Spell checking adds one (some come
   from the AUR, through Komble).
 - **The apps marked Komble are not installed** — that is by design: the
   installer never builds AUR packages. Open Komble → For you → *Apps you
   picked while installing ewe*. The list lives in
   `~/.local/state/ewe/install-picks.json`.
 - **Dates still look American** — the formats are the Time & place
-  screen's choice: `localectl` shows `LC_TIME` & co.; ewe Settings → Time
+  screen's choice: `localectl` shows `LC_TIME` & co.; Settings → Time
   and place → Formats changes them (after the next sign-in).
 
 ## Upgrades

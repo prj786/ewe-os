@@ -9,7 +9,7 @@ export const MOCK_ADDONS = [
   {
     "id": "ewe.cast",
     "name": "Cast to TV",
-    "description": "Mirror the screen to a Miracast or Chromecast TV from Quick settings, through ewe Cast.",
+    "description": "Mirror the screen to a Miracast or Chromecast TV from Quick settings, through Cast.",
     "icon": "icCast",
     "category": "Connections",
     "version": "1.0.2"
@@ -25,7 +25,7 @@ export const MOCK_ADDONS = [
   {
     "id": "ewe.companion",
     "name": "Shaun",
-    "description": "Shaun, your desktop companion: a notch under the top bar with what your AI agents are doing, their requests to approve, a glance at what needs you, quick actions and a small chat for questions and commands, with ewe Safe, ewe Browser and your files. Its Assistant (off until you turn it on) gives you a morning brief, check-ins, routines and background tasks through your own Claude Code and your claude.ai connectors, and asks before anything goes out.",
+    "description": "Shaun, your desktop companion: a notch under the top bar with what your AI agents are doing, their requests to approve, a glance at what needs you, quick actions and a small chat for questions and commands, with Safe, ewe Browser and your files. Its Assistant (off until you turn it on) gives you a morning brief, check-ins, routines and background tasks through your own Claude Code and your claude.ai connectors, and asks before anything goes out.",
     "icon": "icMessage",
     "category": "System",
     "version": "0.9.0"
@@ -33,7 +33,7 @@ export const MOCK_ADDONS = [
   {
     "id": "ewe.dock",
     "name": "Dock",
-    "description": "A centred bottom dock: app launcher, Overview, Komble, one box per workspace with its windows, your minimized windows, downloads from ewe Browser and ewe Web, and the dock items other plugins provide. On the main screen, on every screen, or on none — or inside ewe's merged bar, like a Windows taskbar.",
+    "description": "A centred bottom dock: app launcher, Overview, Komble, one box per workspace with its windows, your minimized windows, downloads from ewe Browser and Web, and the dock items other plugins provide. On the main screen, on every screen, or on none — or inside ewe's merged bar, like a Windows taskbar.",
     "icon": "icApps",
     "category": "Desktop",
     "version": "1.7.1"
@@ -49,7 +49,7 @@ export const MOCK_ADDONS = [
   {
     "id": "ewe.mail",
     "name": "Mail",
-    "description": "Unread mail from every account in ewe Mail (Gmail and any other mailbox): an Inbox page in Quick settings, an envelope with the count in the bar, and a notification for new mail that opens it in ewe Mail.",
+    "description": "Unread mail from every account in Mail (Gmail and any other mailbox): an Inbox page in Quick settings, an envelope with the count in the bar, and a notification for new mail that opens it in Mail.",
     "icon": "icMail",
     "category": "Communication",
     "version": "2.0.0"
@@ -65,7 +65,7 @@ export const MOCK_ADDONS = [
   {
     "id": "ewe.passwords",
     "name": "Passwords",
-    "description": "Fill a login from your password manager (ewe Safe, 1Password, Bitwarden, pass) into any window — Super+P.",
+    "description": "Fill a login from your password manager (Safe, 1Password, Bitwarden, pass) into any window — Super+P.",
     "icon": "icLock",
     "category": "Security",
     "version": "1.3.1"
@@ -88,8 +88,8 @@ export const MOCK_ADDONS = [
   },
   {
     "id": "ewe.safe",
-    "name": "ewe Safe",
-    "description": "ewe Safe on your desktop: a lock in the bar, Quick Access to every item (Super+Shift+P) and a Quick settings tile. Copy a password, a username or a one-time code; lock and unlock.",
+    "name": "Safe",
+    "description": "Safe on your desktop: a lock in the bar, Quick Access to every item (Super+Shift+P) and a Quick settings tile. Copy a password, a username or a one-time code; lock and unlock.",
     "icon": "icLock",
     "category": "Security",
     "version": "1.2.0"

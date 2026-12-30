@@ -21,17 +21,17 @@ let n = 0;
 const ok = (name) => { n++; console.log(`ok    ${name}`); };
 
 // the owner's list (2026-12-14): every app ported from Tauri to libewe, and the browser
-const WANT = ["ewe Web", "ewe Files", "ewe Player", "ewe Viewer", "ewe Mail", "ewe Safe", "ewe Mobile",
-  "ewe Sync", "ewe Settings", "Komble"];
+const WANT = ["Web", "Files", "Player", "Viewer", "Mail", "Safe", "Mobile",
+  "Sync", "Settings", "Komble"];
 assert.deepEqual(INCLUDED_APPS.map((a) => a.name), WANT);
-assert.equal(includedNames(), "ewe Web, ewe Files, ewe Player, ewe Viewer, ewe Mail, ewe Safe, ewe Mobile, ewe Sync, ewe Settings and Komble");
+assert.equal(includedNames(), "Web, Files, Player, Viewer, Mail, Safe, Mobile, Sync, Settings and Komble");
 ok("the ten apps every install comes with, named in one line");
 
 for (const a of INCLUDED_APPS) assert.match(a.pkg, /^[a-z0-9@_+][a-z0-9@._+-]{0,99}$/, a.pkg);
 assert.ok(!INCLUDED_PACKAGES.includes("ewe-browser"), "ewe Browser is not one of them");
 assert.ok(INCLUDED_PACKAGES.includes("ewe-web"));
 for (const p of EXTRA_PACKAGES) assert.ok(INCLUDED_PACKAGES.includes(p), p);
-ok("package names the helper accepts; ewe Web, not ewe Browser");
+ok("package names the helper accepts; Web, not ewe Browser");
 
 // both installers take the extra packages from ONE line: ewe-install's
 // EWE_PACKAGES, in the same pacman run as `ewe` (the GUI's `layer` verb runs it)
@@ -68,11 +68,11 @@ ok("no ewe-browser in the ISO's package list, the README, the install guide or t
 const dir = process.argv[2];
 if (dir) {
   const read = (id) => JSON.parse(readFileSync(join(dir, id, "manifest.json"), "utf8"));
-  // the ewe Safe plugin requires the package; it is already there, so a pick
+  // the Safe plugin requires the package; it is already there, so a pick
   // installs nothing twice (ewe-install reports only MISSING packages)
   const safe = read("ewe.safe");
   assert.ok((safe.requires?.packages || []).includes("ewe-safe"), "ewe.safe does not require ewe-safe");
-  ok(`${dir}: the ewe Safe plugin requires ewe-safe, which the layer already installed`);
+  ok(`${dir}: the Safe plugin requires ewe-safe, which the layer already installed`);
   const phone = read("ewe.phone");
   for (const p of phone.requires?.packages || []) assert.ok(/^[a-z0-9@._+-]+$/.test(p), p);
   ok(`${dir}: the Phone plugin's packages (${(phone.requires?.packages || []).join(", ") || "none"}) are plain names`);

@@ -137,12 +137,12 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       Summary lists language, keyboards, formats, spelling, typing, apps
 - [ ] plain English + US keyboard: the install log has no `language` step
 
-## 0.19 — every ewe app, ewe Web, the installer's UI
+## 0.19 — every ewe app, Web, the installer's UI
 
 - [ ] the installer wears ewe's design system: Ewe Dark surfaces, the
       ewellow accent (no blue anywhere), Geist; the ewe mark beside
       *Install ewe* at the top of the rail; every tile's glyph centred in
-      its box; the installer's window has the sheep in the dock, not a gear
+      its box; the installer's window has ewe's logo in the dock, not a gear
 - [ ] the rail: a check on every answered step; after Back, the later
       steps keep their check and a click opens them (not past a step that
       no longer holds — offline, Network stops it); *Quit* closes the
@@ -159,8 +159,8 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       my-pc as it is typed); the password is asked twice; a username typed
       by hand survives Back and Next
 - [ ] Plugins: every description is whole (no "…")
-- [ ] Apps: no *From ewe* tiles; one line names ewe Web, ewe Files, ewe
-      Player, ewe Viewer, ewe Mail, ewe Safe, ewe Mobile, ewe Sync, ewe
+- [ ] Apps: no *From ewe* tiles; one line names Web, Files,
+      Player, Viewer, Mail, Safe, Mobile, Sync,
       Settings and Komble; no app name is cut short
 - [ ] Summary: the *ewe's apps* row names the same ten; *Erase /dev/… and
       install ewe* is in the footer, in sight at 900x640 without scrolling
@@ -172,13 +172,13 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       ewe-apps ewe-mail ewe-settings ewe-sync komble-arch` all answer;
       `pacman -Q ewe-browser` does not; `pacman -Qi ewe-safe` says
       *Explicitly installed*; no `gnu-free-fonts` (noto-fonts claims
-      ewe Web's `ttf-font`) and no `chipass` (gnome-keyring claims
+      Web's `ttf-font`) and no `chipass` (gnome-keyring claims
       `org.freedesktop.secrets`) — on the live session too
 - [ ] as the user: `xdg-settings get default-web-browser` says
-      `ewe-web.desktop`; the launcher lists ewe Safe and ewe Mobile with the
+      `ewe-web.desktop`; the launcher lists Safe and Mobile with the
       other apps
 - [ ] the live session: `pacman -Q ewe-browser` does not answer; the
-      dock's browser is ewe Web
+      dock's browser is Web
 
 ## Install path
 
@@ -189,7 +189,7 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       piece; Clipboard & emoji: a clipboard, not scissors);
       pick 2–3 (say the dock, clipboard, music); the Summary names them
 - [ ] Apps names ewe's own apps in one line, nothing to tick (0.19; until
-      0.18 ewe Mobile was an unchecked *From ewe* tile); the Summary's
+      0.18 Mobile was an unchecked *From ewe* tile); the Summary's
       *ewe's apps* row repeats them
 - [ ] the Install screen's log follows its last line; scrolled up, it stays
       put; scrolled back to the end, it follows again

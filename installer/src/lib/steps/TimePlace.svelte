@@ -12,7 +12,7 @@
   let zones = [], note = "", loading = true;
   // Formats (dates, times, numbers, money, measurement, paper) — LC_TIME &
   // co. in /etc/locale.conf, filled in from the language and changeable, the
-  // same choice as ewe Settings → Time and place → Formats
+  // same choice as Settings → Time and place → Formats
   $: formatRows = ($langData.rows || [])
     .map((r) => ({ locale: r.locale, label: localeLabel(r) || r.locale }))
     .sort((a, b) => a.label.localeCompare(b.label, "en"));
