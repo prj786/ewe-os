@@ -71,7 +71,7 @@
         ["setkeymap", [layouts, variants], null],
         ["sethostname", [c.hostname], null],
         ["user", [c.realName, c.username], c.password],
-        // the ewe package, and ewe Safe and ewe Mobile beside it (0.19)
+        // the ewe package, and Safe and Mobile beside it (0.19)
         ["layer", [], null],
         // a full -Syu in the target so first boot owes nothing; before
         // bootloader, which reads the final kernel + microcode

@@ -19,7 +19,7 @@ session and installed systems roll forward with plain `pacman -Syu`.
   **Dock plugin**, so *Install ewe* has a dock to be pinned in (since ewe
   0.25 a fresh account has no dock; `ewe-live-deploy`). A root rescue
   console lives on tty3 (Ctrl+Alt+F3); tty1 belongs to the greeter. The
-  browser is **ewe Web** (Firefox's engine in ewe's window), the default
+  browser is **Web** (Firefox's engine in ewe's window), the default
   since ewe 0.54; the old Electron browser is in no image since 0.19.
 - **`ewe-installer`** — the graphical installer (Tauri; RFC-003 in
   `docs/`): **language** (by its own name; it fills in the rest), keyboard,
@@ -30,8 +30,8 @@ session and installed systems roll forward with plain `pacman -Syu`.
   Japanese, Korean, Vietnamese and the Indic languages, an input method
   (fcitx5, Ctrl+Space) — all changeable, all installed in one pacman run
   and saved through `ewe-conf` as the new user. **Every install comes with
-  all of ewe's own apps** (0.19): ewe Web, ewe Files, ewe Player, ewe
-  Viewer, ewe Mail, ewe Safe, ewe Mobile, ewe Sync, ewe Settings and
+  all of ewe's own apps** (0.19): Web, Files, Player,
+  Viewer, Mail, Safe, Mobile, Sync, Settings and
   Komble — the Apps screen names them in one line; nothing to tick. The
   Apps screen then offers Komble's curated list: repo apps install with the
   system, AUR and AppImage picks wait in Komble
@@ -41,7 +41,7 @@ session and installed systems roll forward with plain `pacman -Syu`.
   app password goes into the new login keyring) and, when the account holds
   a backup, with everything from it — settings, the folders to sync, the
   apps for Komble. The Plugins step lists every first-party plugin the
-  payload carries (dock, window switcher, ewe Safe, Shaun, clipboard,
+  payload carries (dock, window switcher, Safe, Shaun, clipboard,
   screenshots, music, Places, phone, mail, Slack, Cast to TV, …): the ones
   your backup had are
   pre-checked, otherwise none — they are opt-in — and the picked ones are
@@ -82,14 +82,14 @@ uses), and greetd + the live user service are enabled on top.
 |---|---|
 | [ewe](https://github.com/prj786/ewe) | the desktop environment (Hyprland + Quickshell) + `ewe` package |
 | [komble-arch](https://github.com/prj786/komble-arch) | Komble — the software manager |
-| [ewe-settings](https://github.com/prj786/ewe-settings) | ewe Settings — the settings app |
-| [ewe-sync](https://github.com/prj786/ewe-sync) | ewe Sync — your account: your Nextcloud, sync, folders |
-| [ewe-web](https://github.com/prj786/ewe-web) | ewe Web — the desktop's browser: Firefox's engine in ewe's window |
-| [ewe-apps](https://github.com/prj786/ewe-apps) | ewe Files, ewe Player and ewe Viewer |
-| [ewe-mail](https://github.com/prj786/ewe-mail) | ewe Mail — your mail, Gmail and any other account |
-| [ewe-safe](https://github.com/prj786/ewe-safe) | ewe Safe — ewe's password manager (on every new install; its bar plugin is opt-in) |
-| [ewe-mobile](https://github.com/prj786/ewe-mobile) | ewe Mobile — your phone on this computer (on every new install; the Phone plugin is opt-in) |
+| [ewe-settings](https://github.com/prj786/ewe-settings) | Settings — the settings app |
+| [ewe-sync](https://github.com/prj786/ewe-sync) | Sync — your account: your Nextcloud, sync, folders |
+| [ewe-web](https://github.com/prj786/ewe-web) | Web — the desktop's browser: Firefox's engine in ewe's window |
+| [ewe-apps](https://github.com/prj786/ewe-apps) | Files, Player and Viewer |
+| [ewe-mail](https://github.com/prj786/ewe-mail) | Mail — your mail, Gmail and any other account |
+| [ewe-safe](https://github.com/prj786/ewe-safe) | Safe — ewe's password manager (on every new install; its bar plugin is opt-in) |
+| [ewe-mobile](https://github.com/prj786/ewe-mobile) | Mobile — your phone on this computer (on every new install; the Phone plugin is opt-in) |
 | [ewe-companion](https://github.com/prj786/ewe-companion) | Shaun — the desktop companion (opt-in, with the Shaun plugin) |
-| [ewe-cast](https://github.com/prj786/ewe-cast) | ewe Cast — casting to a TV (the Cast to TV plugin's engine) |
+| [ewe-cast](https://github.com/prj786/ewe-cast) | Cast — casting to a TV (the Cast to TV plugin's engine) |
 | [ewe-repo](https://github.com/prj786/ewe-repo) | the `[ewe]` pacman repository |
 | ewe-os | this — the ISO |

@@ -73,7 +73,7 @@
     : status.connectivity === "limited" ? "Connected, but no internet"
     : "Not connected";
   $: sub = online ? "You can continue."
-    : status.connectivity === "portal" ? "Open ewe Web from the dock, sign in there, then come back."
+    : status.connectivity === "portal" ? "Open Web from the dock, sign in there, then come back."
     : "Waiting for a connection…";
   const strength = (s) => (s > 66 ? G.wifi : s > 33 ? G.wifiMed : G.wifiLow);
 </script>

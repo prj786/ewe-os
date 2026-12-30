@@ -6,7 +6,7 @@
 //!   SUPPORTED), with the names glibc's own locale sources carry — the
 //!   language in English and in itself ("Georgian" / "ქართული"), the region
 //!   likewise, the ISO codes — and the spelling dictionary that goes with it
-//!   (the table ewe Settings uses, `ewe-settings/src-tauri/src/language.rs`).
+//!   (the table Settings uses, `ewe-settings/src-tauri/src/language.rs`).
 //!   The frontend prefers the webview's `Intl.DisplayNames`; these names are
 //!   the fallback when the live ISO's WebKit has no data.
 //! - `keyboard_db`: every xkb layout and variant with the languages it is
@@ -32,7 +32,7 @@ const LOCALE_SRC: &str = "/usr/share/i18n/locales";
 const EVDEV_XML: &str = "/usr/share/X11/xkb/rules/evdev.xml";
 
 /// Every dictionary the official repositories install, with its package —
-/// copied from ewe Settings (`language.rs` OFFICIAL, 2026-11-21); keep the two
+/// copied from Settings (`language.rs` OFFICIAL, 2026-11-21); keep the two
 /// in step. `en_US` comes with ewe itself (hunspell-en_us is in common.list).
 const OFFICIAL: &[(&str, &str)] = &[
     ("de_DE", "hunspell-de"),
@@ -101,9 +101,9 @@ const OFFICIAL: &[(&str, &str)] = &[
 ];
 
 /// Languages whose dictionary only the AUR has: language (or locale) code,
-/// dictionary name, AUR package — ewe Settings' AUR table. The installer
+/// dictionary name, AUR package — Settings' AUR table. The installer
 /// never builds from the AUR; it only says where the dictionary can come
-/// from later (ewe Settings → Language, through Komble).
+/// from later (Settings → Language, through Komble).
 const AUR: &[(&str, &str, &str)] = &[
     ("af", "af_ZA", "hunspell-af"),
     ("ar", "ar", "hunspell-ar"),
@@ -152,7 +152,7 @@ fn locale_base(locale: &str) -> &str {
 }
 
 /// The spelling dictionary for a locale: (name, Some(official package)) or
-/// (name, None) + the AUR package. Mirrors ewe Settings' `dict_for_locale`
+/// (name, None) + the AUR package. Mirrors Settings' `dict_for_locale`
 /// with nothing installed yet: the locale's own dictionary, else the first
 /// official one of the language (en_PH → en_US, ru_UA → ru_RU).
 pub(crate) fn dict_for(

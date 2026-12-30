@@ -194,7 +194,7 @@
           {#if fromNames.length}
             <dt>{fromNames.length} plugin{fromNames.length === 1 ? "" : "s"}</dt><dd>{fromNames.join(", ")} — picked on the next screen</dd>
           {/if}
-          <dt>Your browser</dt><dd>bookmarks, history and open tabs, as soon as ewe Web starts</dd>
+          <dt>Your browser</dt><dd>bookmarks, history and open tabs, as soon as Web starts</dd>
         </dl>
         <button class="ewe-check {acct.restore ? 'is-checked' : ''}" role="checkbox" aria-checked={acct.restore}
                 onclick={() => ($choices.account = { ...acct, restore: !acct.restore })}>

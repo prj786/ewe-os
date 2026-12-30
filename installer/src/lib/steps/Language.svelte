@@ -131,7 +131,7 @@
           <span>English spell checking comes with ewe.</span>
         {:else if row.dict_aur}
           <span class="stack"><span>Arch has no {current.english} dictionary of its own, so ewe checks English.</span>
-          <span class="note">You can add the {current.english} one later in ewe Settings → Language.</span></span>
+          <span class="note">You can add the {current.english} one later in Settings → Language.</span></span>
         {:else}
           <span>There is no {current.english} dictionary for Arch, so ewe checks English.</span>
         {/if}
@@ -159,7 +159,7 @@
               {#if typing}
                 {engines.find((x) => x.id === $choices.ime[0])?.method || ""} — Ctrl+Space turns it on and off.
               {:else}
-                Only what the keyboard shows. ewe Settings → Keyboard and mouse can turn it on later.
+                Only what the keyboard shows. Settings → Keyboard and mouse can turn it on later.
               {/if}
             </span>
           </span>

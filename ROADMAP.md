@@ -575,6 +575,14 @@ is unchanged.
       failed started again, and a sign-in with the daemon 5 s late has its
       wallpaper. No new install in this pass: the installer is 0.19.2's
 
+## 0.20.0-beta — the new logo, from the first second (2026-12-30)
+
+The installer wears ewe's new logo (ewe 0.59), and the boot screen is its
+animation: one square splits into five windows, a head and an earring follow,
+and it all folds back, in a loop until the system is up. The live image takes
+the frames from ewe's own `system/plymouth/refresh.sh`. The apps go by their
+plain names: Settings, Sync, Web.
+
 ## 1.0.0 — "Dolly" · the release
 
 No suffix, no beta tag — the official ewe OS. Named for the sheep that

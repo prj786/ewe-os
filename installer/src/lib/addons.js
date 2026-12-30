@@ -53,7 +53,7 @@ export function groupAddons(list) {
     .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
     .map(([category, items]) => ({
       category,
-      // by name as people read it: case does not count, so "ewe Safe" sits
+      // by name as people read it: case does not count, so "Safe" sits
       // before "Passwords" (WebKitGTK's localeCompare put every capital first)
       items: items.slice().sort((x, y) => byName(x).localeCompare(byName(y), "en", { sensitivity: "base" })),
     }));

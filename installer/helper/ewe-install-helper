@@ -48,7 +48,7 @@ valid_layouts() {
 # package names as Arch allows them
 valid_pkg() { [[ "$1" =~ ^[a-z0-9@_+][a-z0-9@._+-]{0,99}$ ]]; }
 # what the language verb may install: spelling dictionaries and fcitx5 (+ its
-# engines and toolkit glue) — the families ewe Settings installs on demand
+# engines and toolkit glue) — the families Settings installs on demand
 valid_lang_pkg() { [[ "$1" =~ ^(hunspell-[a-z0-9_-]+|fcitx5(-[a-z0-9_-]+)?)$ ]]; }
 
 # xkb layouts whose first level is not Latin (the installer's NON_LATIN list):
@@ -272,7 +272,7 @@ setlocale)
     # always next to it (the fallback every tool and log reads), and the
     # formats' locale; /etc/locale.conf carries LANG and the five regional
     # formats (LC_TIME, LC_NUMERIC, LC_MONETARY, LC_MEASUREMENT, LC_PAPER —
-    # the set ewe Settings → Time and place → Formats writes).
+    # the set Settings → Time and place → Formats writes).
     loc="$1"; fmt="${2:-$1}"
     for l in "$loc" "$fmt"; do
         valid_locale "$l" || die "unknown locale: $l"
@@ -407,7 +407,7 @@ account)
         ' sh "$server" "$login" >/dev/null 2>&1; then
         say account "signed in: the keyring holds the app password"
     else
-        say account "the keyring step failed — sign in from ewe Sync after the first start"
+        say account "the keyring step failed — sign in from Sync after the first start"
     fi
 
     # shellcheck disable=SC2016
@@ -446,7 +446,7 @@ account)
 # `ewe-ime apply`, so fcitx5's profile and the session environment are there
 # at the first sign-in. Best-effort like the plugins: a part that fails is a
 # {"warn":…} line for the Done screen and the verb still exits 0 (the desktop
-# offers all of it in ewe Settings). Runs before `account`: a restore brings
+# offers all of it in Settings). Runs before `account`: a restore brings
 # that computer's settings over these.
 language)
     uname="${1:-}"; layouts="${2:-us}"; variants="${3:-}"; ime="${4:-}"; dict="${5:-}"; pkgs="${6:-}"
@@ -482,7 +482,7 @@ language)
                 "{\"enabled\": true, \"engines\": [$engines]}" >/dev/null 2>&1; then
             say language "typing in other languages: ${ime//,/, }"
         else
-            printf '{"phase":"language","warn":"Typing in other languages could not be set up — turn it on in ewe Settings → Keyboard and mouse."}\n'
+            printf '{"phase":"language","warn":"Typing in other languages could not be set up — turn it on in Settings → Keyboard and mouse."}\n'
         fi
         # what ewe-ime itself says the engines need on this target
         while IFS= read -r p; do
@@ -499,7 +499,7 @@ except Exception: pass')
         if ! arch-chroot "$MNT" pacman -S --needed --noconfirm "$NO_STALL" "${want[@]}" 2>&1 | while IFS= read -r l; do
             printf '{"phase":"language","log":%s}\n' "$(printf '%s' "$l" | python3 -c 'import json,sys;print(json.dumps(sys.stdin.read()[:160]))')"
         done; then
-            printf '{"phase":"language","warn":"The typing and spelling packages (%s) could not be installed — ewe Settings → Language and Keyboard and mouse offer them again."}\n' "${want[*]}"
+            printf '{"phase":"language","warn":"The typing and spelling packages (%s) could not be installed — Settings → Language and Keyboard and mouse offer them again."}\n' "${want[*]}"
         fi
     fi
 
@@ -507,14 +507,14 @@ except Exception: pass')
         if conf desktop.input.kb_layout "$layouts" && conf desktop.input.kb_variant "$variants"; then
             say language "keyboard: $layouts${variants:+ ($variants)}"
         else
-            printf '{"phase":"language","warn":"The keyboard could not be saved for the desktop — pick it again in ewe Settings → Keyboard and mouse."}\n'
+            printf '{"phase":"language","warn":"The keyboard could not be saved for the desktop — pick it again in Settings → Keyboard and mouse."}\n'
         fi
     fi
     if [ -n "$dict" ]; then
         if conf desktop.language.spellcheck "[\"$dict\", \"en_US\"]"; then
             say language "spell checking: $dict + en_US"
         else
-            printf '{"phase":"language","warn":"Spell checking could not be saved — pick the dictionary in ewe Settings → Language."}\n'
+            printf '{"phase":"language","warn":"Spell checking could not be saved — pick the dictionary in Settings → Language."}\n'
         fi
     fi
     if [ -n "$ime" ]; then
@@ -525,7 +525,7 @@ except Exception: pass')
         if [ -s "$MNT$home/.config/fcitx5/profile" ]; then
             say language "typing in other languages is on (Ctrl+Space)"
         else
-            printf '{"phase":"language","warn":"Typing in other languages is saved but not ready — ewe Settings → Keyboard and mouse finishes it."}\n'
+            printf '{"phase":"language","warn":"Typing in other languages is saved but not ready — Settings → Keyboard and mouse finishes it."}\n'
         fi
     fi
     say language "done"

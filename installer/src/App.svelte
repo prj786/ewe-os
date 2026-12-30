@@ -2,7 +2,7 @@
   // ewe-installer — one decision per screen (RFC-003). The rail on the left
   // is orientation and the way back: any step already reached is one click
   // away. The footer is the only way forward, and nothing installs until the
-  // Summary's explicit button. The window is ewe Settings' shape: a rail on
+  // Summary's explicit button. The window is Settings' shape: a rail on
   // surface-base, the step on one raised pane, every value a design token.
   import { onMount } from "svelte";
   import { call, params, isMock, inTauri, quit } from "./lib/backend.js";
@@ -12,7 +12,7 @@
   import { usernameProblem, hostnameProblem, passwordProblem } from "./lib/validate.js";
   import Icon from "./lib/Icon.svelte";
   import { G } from "./lib/glyphs.js";
-  import mark from "./assets/ewe-mark-bold.svg?raw";
+  import mark from "./assets/ewe-mark.svg?raw";
   import Language from "./lib/steps/Language.svelte";
   import Keyboard from "./lib/steps/Keyboard.svelte";
   import Apps from "./lib/steps/Apps.svelte";
@@ -155,7 +155,7 @@
 </script>
 
 <div class="shell">
-  <!-- rail — ewe Settings' side navigation: the mark, Lucide glyphs, the
+  <!-- rail — Settings' side navigation: ewe's logo (its head in the accent), Lucide glyphs, the
        accent's subtle fill on the current step, a check on an answered one -->
   <nav class="ewe-sidenav" aria-label="Steps">
     <div class="ewe-sidenav__brand">

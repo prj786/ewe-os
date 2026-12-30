@@ -42,11 +42,11 @@ itself). Everything you see is the real thing: try the Control Center
 live stick has the Dock plugin installed so *Install ewe* has a place to
 sit — a fresh install starts without it unless you pick it on the Plugins
 screen. Nothing is written to your disks until you press *Erase … and
-install ewe* on the Summary screen. The browser in the dock is **ewe Web**.
+install ewe* on the Summary screen. The browser in the dock is **Web**.
 
 ## 3 · Install — eleven screens
 
-The installer looks like the rest of ewe (ewe Settings is its model): the
+The installer looks like the rest of ewe (Settings is its model): the
 steps on the left, a check on each one you have answered; any of them is one
 click away to go back and change it, and forward again as long as every
 step on the way still holds. **Next** (bottom right) is the way forward;
@@ -62,7 +62,7 @@ step on the way still holds. **Next** (bottom right) is the way forward;
      always set up next to it as the fallback.
    - **Spell checking** — the language's dictionary when Arch has one
      (ticked); when it does not, the screen says so plainly and English is
-     checked (ewe Settings → Language can add one later, from the AUR when
+     checked (Settings → Language can add one later, from the AUR when
      that is where it lives).
    - **Typing** — Chinese, Japanese, Korean, Vietnamese and the Indic
      languages get an input method (Pinyin, Mozc, Hangul, Unikey, InScript
@@ -110,7 +110,7 @@ step on the way still holds. **Next** (bottom right) is the way forward;
    your apps waiting in Komble. (Bringing a backup back also brings that
    computer's keyboard, typing and spelling settings, over this screen's.)
 8. **Plugins** — the extras that ship with ewe but are not installed
-   until you ask: the dock, the window switcher (Alt+Tab), ewe Safe in the
+   until you ask: the dock, the window switcher (Alt+Tab), Safe in the
    bar (the app itself is on every install), Shaun (the desktop companion), clipboard history,
    screenshots, passwords, music, Places, your phone, mail, Slack, Cast to
    TV, Insomnia, system monitor, SSH, VPN. Signed in with a backup, the
@@ -120,9 +120,9 @@ step on the way still holds. **Next** (bottom right) is the way forward;
    dock*). You can add or remove these any time in **Komble → Plugins**, so
    an empty pick is a fine answer.
 9. **Apps** — optional. One line first: **every install comes with all of
-   ewe's own apps** — ewe Web, ewe Files, ewe Player, ewe Viewer, ewe Mail,
-   ewe Safe, ewe Mobile, ewe Sync, ewe Settings and Komble (since 0.19; ewe
-   Safe and ewe Mobile were opt-in before). Nothing to tick. Then
+   ewe's own apps** — Web, Files, Player, Viewer, Mail,
+   Safe, Mobile, Sync, Settings and Komble (since 0.19;
+   Safe and Mobile were opt-in before). Nothing to tick. Then
    Komble's popular apps as tiles (browsers, chat,
    music, video, office, games …). The ones from Arch's repositories
    install with the system. The ones marked **Komble** come from the AUR or
@@ -150,13 +150,13 @@ step on the way still holds. **Next** (bottom right) is the way forward;
     summary**; a lost connection before anything was written says so and
     offers **Back to Network**. A plugin, an app, the input method or a
     dictionary that could not be installed never fails the install: the
-    Done screen names it and says where to get it later (Komble, ewe
+    Done screen names it and says where to get it later (Komble,
     Settings).
 
 The installed machine boots through the ewe splash into the graphical
 greeter — ewe's own: Ewe Dark, Geist, your keyboards. Signed in at install,
 the first login is already your desktop
-from your account, with ewe Web as the browser; Welcome skips what is done. Otherwise the first login
+from your account, with Web as the browser; Welcome skips what is done. Otherwise the first login
 opens the **Welcome** flow: connect to the
 internet (Wi-Fi is joined from the flow itself), install any updates that
 are waiting, **sign in to your Nextcloud** (the card with the Nextcloud
@@ -190,9 +190,9 @@ folder, and needs your own OAuth client file (Settings → Account).
   you drop your own OAuth client at `~/.config/ewe/oauth-client.json`; it
   adds Gmail notifications and a Drive folder, nothing else.
 - **Settings**: Super + , — or the gear in the Control Center.
-- **Language later**: ewe Settings → Language (the language, spell
+- **Language later**: Settings → Language (the language, spell
   checking) and Time and place → Formats; typing in other languages is in
-  ewe Settings → Keyboard and mouse.
+  Settings → Keyboard and mouse.
 
 ## Headless / rescue install
 
