@@ -160,7 +160,7 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       by hand survives Back and Next
 - [ ] Plugins: every description is whole (no "…")
 - [ ] Apps: no *From ewe* tiles; one line names Web, Files,
-      Player, Viewer, Mail, Safe, Mobile, Sync,
+      Player, Viewer, Mail, Calendar, Safe, Mobile, Sync,
       Settings and Komble; no app name is cut short
 - [ ] Summary: the *ewe's apps* row names the same eleven; *Erase /dev/… and
       install ewe* is in the footer, in sight at 900x640 without scrolling
