@@ -20,12 +20,13 @@ const repo = join(here, "..", "..");
 let n = 0;
 const ok = (name) => { n++; console.log(`ok    ${name}`); };
 
-// the owner's list (2026-12-14): every app ported from Tauri to libewe, and the browser
-const WANT = ["Web", "Files", "Player", "Viewer", "Mail", "Safe", "Mobile",
+// the owner's list (2026-12-14): every app ported from Tauri to libewe, and the
+// browser; Calendar since 2027-01-01 (the `ewe` package depends on it)
+const WANT = ["Web", "Files", "Player", "Viewer", "Mail", "Calendar", "Safe", "Mobile",
   "Sync", "Settings", "Komble"];
 assert.deepEqual(INCLUDED_APPS.map((a) => a.name), WANT);
-assert.equal(includedNames(), "Web, Files, Player, Viewer, Mail, Safe, Mobile, Sync, Settings and Komble");
-ok("the ten apps every install comes with, named in one line");
+assert.equal(includedNames(), "Web, Files, Player, Viewer, Mail, Calendar, Safe, Mobile, Sync, Settings and Komble");
+ok("the eleven apps every install comes with, named in one line");
 
 for (const a of INCLUDED_APPS) assert.match(a.pkg, /^[a-z0-9@_+][a-z0-9@._+-]{0,99}$/, a.pkg);
 assert.ok(!INCLUDED_PACKAGES.includes("ewe-browser"), "ewe Browser is not one of them");
