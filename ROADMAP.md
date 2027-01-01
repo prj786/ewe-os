@@ -583,6 +583,13 @@ and it all folds back, in a loop until the system is up. The live image takes
 the frames from ewe's own `system/plymouth/refresh.sh`. The apps go by their
 plain names: Settings, Sync, Web.
 
+## 0.21.0-beta — Calendar on every new install (2027-01-02)
+
+The ISO with ewe 0.63: Calendar is the eleventh of ewe's own apps, and the
+`ewe` package brings it. The installer names it with the others. Also new
+since 0.20.0, from ewe 0.60 to 0.62: glass on every surface, a click you
+feel, ewe's own cursors.
+
 ## 1.0.0 — "Dolly" · the release
 
 No suffix, no beta tag — the official ewe OS. Named for the sheep that
