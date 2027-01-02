@@ -590,6 +590,11 @@ The ISO with ewe 0.63: Calendar is the eleventh of ewe's own apps, and the
 since 0.20.0, from ewe 0.60 to 0.62: glass on every surface, a click you
 feel, ewe's own cursors.
 
+Fixed: the live session showed boxes for every script but Latin, in the
+installer's language list too. The image's font cache was written before
+most fonts were unpacked and never again. The build now writes it last, and
+stops when a font for Georgian, Japanese or Arabic is missing.
+
 ## 1.0.0 — "Dolly" · the release
 
 No suffix, no beta tag — the official ewe OS. Named for the sheep that

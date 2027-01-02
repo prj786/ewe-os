@@ -1,0 +1,17 @@
+# remove from airootfs!
+# mkarchiso exports SOURCE_DATE_EPOCH, and fontconfig caps a folder's time at it.
+# The cache fontconfig's own install step writes, before the other fonts are
+# unpacked, then still looks valid to the "fc-cache -s" at the end: the live
+# session never saw Noto or Source Han (boxes for Georgian, Japanese, Arabic).
+# -r writes the cache again whatever its time says.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/share/fonts/*
+
+[Action]
+Description = Writing the font cache again, with every font in it...
+When = PostTransaction
+Depends = fontconfig
+Exec = /usr/bin/fc-cache -rs
