@@ -520,7 +520,7 @@ cat <<'EOF'
   ✓ done — reboot into ewe.
     The greeter lists "Ewe"; log in with the account you created.
     Every ewe app is there: Web, Files, Player, Viewer,
-    Mail, Safe, Mobile, Sync, Settings and Komble.
+    Mail, Calendar, Safe, Mobile, Sync, Settings and Komble.
     Later: `sudo pacman -Syu` updates the whole desktop; Komble is the store
     and Komble → Plugins has every extra that ships with ewe.
 EOF

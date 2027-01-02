@@ -31,7 +31,7 @@ session and installed systems roll forward with plain `pacman -Syu`.
   (fcitx5, Ctrl+Space) — all changeable, all installed in one pacman run
   and saved through `ewe-conf` as the new user. **Every install comes with
   all of ewe's own apps** (0.19): Web, Files, Player,
-  Viewer, Mail, Safe, Mobile, Sync, Settings and
+  Viewer, Mail, Calendar, Safe, Mobile, Sync, Settings and
   Komble — the Apps screen names them in one line; nothing to tick. The
   Apps screen then offers Komble's curated list: repo apps install with the
   system, AUR and AppImage picks wait in Komble
