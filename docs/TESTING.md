@@ -114,6 +114,11 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       ewe" sits first in it and the installer opened by itself
 - [ ] folder/app icons render in the scheme's colours (Papirus, painted by
       `ewe-icons`) — pink/black tiles = theme missing
+- [ ] every script has a font (0.21): the installer's language list shows no
+      boxes; `vm.sh ga fc-list :lang=ka family` names Noto (the build stops
+      without one)
+- [ ] Super+C opens Calendar (0.21); an event made with no account shows in
+      Quick settings' Calendar page too
 - [ ] network up (NetworkManager); Komble opens and loads the AM catalog
 - [ ] `sudo pacman -Syu` resolves against `[ewe]` without errors
 - [ ] leave idle 12+ min: session must NOT lock
