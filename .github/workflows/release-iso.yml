@@ -76,6 +76,12 @@ jobs:
               pacman-key --add iso/airootfs/usr/share/pacman/keyrings/ewe.gpg
               pacman-key --lsign-key 639CA544B61509B3FC2621ABADBCD432FC0763C1
               mkarchiso -v -w /tmp/work -o out iso
+              # the live session must see its fonts (a stale cache once hid
+              # every script but Latin: zzz-ewe-font-cache.hook)
+              for lang in ka ja ar; do
+                chroot /tmp/work/x86_64/airootfs fc-list ":lang=$lang" family | grep -q . \
+                  || { echo "xx no font for $lang in the image"; exit 1; }
+              done
               chmod -R a+rwX out
             '
           ls -lh out/

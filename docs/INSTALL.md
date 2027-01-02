@@ -121,7 +121,7 @@ step on the way still holds. **Next** (bottom right) is the way forward;
    an empty pick is a fine answer.
 9. **Apps** — optional. One line first: **every install comes with all of
    ewe's own apps** — Web, Files, Player, Viewer, Mail,
-   Safe, Mobile, Sync, Settings and Komble (since 0.19;
+   Calendar, Safe, Mobile, Sync, Settings and Komble (since 0.19;
    Safe and Mobile were opt-in before). Nothing to tick. Then
    Komble's popular apps as tiles (browsers, chat,
    music, video, office, games …). The ones from Arch's repositories

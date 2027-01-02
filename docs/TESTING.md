@@ -43,7 +43,7 @@ installer/tests/helper-test.sh
 node installer/tests/follow-test.mjs
 # every plugin of a payload has the DE's glyph
 node installer/tests/glyphs-test.mjs <ewe>/plugins
-# ewe's own apps: all ten on every install, none twice, no ewe Browser
+# ewe's own apps: all eleven on every install, none twice, no ewe Browser
 # (.PKGINFO: tar -xOf ewe-*.pkg.tar.zst .PKGINFO > /tmp/ewe.PKGINFO)
 node installer/tests/firstparty-test.mjs <ewe>/plugins [<ewe .PKGINFO>]
 # Your login's checks, a disk's words, the Install screen's step names
@@ -114,6 +114,11 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       ewe" sits first in it and the installer opened by itself
 - [ ] folder/app icons render in the scheme's colours (Papirus, painted by
       `ewe-icons`) — pink/black tiles = theme missing
+- [ ] every script has a font (0.21): the installer's language list shows no
+      boxes; `vm.sh ga fc-list :lang=ka family` names Noto (the build stops
+      without one)
+- [ ] Super+C opens Calendar (0.21); an event made with no account shows in
+      Quick settings' Calendar page too
 - [ ] network up (NetworkManager); Komble opens and loads the AM catalog
 - [ ] `sudo pacman -Syu` resolves against `[ewe]` without errors
 - [ ] leave idle 12+ min: session must NOT lock
@@ -160,16 +165,16 @@ as the run's artifact (`gh run download <run> -n ewe-test-iso -D testing/`)
       by hand survives Back and Next
 - [ ] Plugins: every description is whole (no "…")
 - [ ] Apps: no *From ewe* tiles; one line names Web, Files,
-      Player, Viewer, Mail, Safe, Mobile, Sync,
+      Player, Viewer, Mail, Calendar, Safe, Mobile, Sync,
       Settings and Komble; no app name is cut short
-- [ ] Summary: the *ewe's apps* row names the same ten; *Erase /dev/… and
+- [ ] Summary: the *ewe's apps* row names the same eleven; *Erase /dev/… and
       install ewe* is in the footer, in sight at 900x640 without scrolling
 - [ ] Install: a progress bar with the step in words and "n of N"; no
       `{"log":"",…}` lines in the log; Done says *ewe is installed* with
       *Restart now* in the footer; pulled cable before the start: *No
       internet connection*, *Nothing was erased*, *Back to Network*
 - [ ] on the installed disk: `pacman -Q ewe-safe ewe-mobile ewe-web
-      ewe-apps ewe-mail ewe-settings ewe-sync komble-arch` all answer;
+      ewe-apps ewe-mail ewe-calendar ewe-settings ewe-sync komble-arch` all answer;
       `pacman -Q ewe-browser` does not; `pacman -Qi ewe-safe` says
       *Explicitly installed*; no `gnu-free-fonts` (noto-fonts claims
       Web's `ttf-font`) and no `chipass` (gnome-keyring claims

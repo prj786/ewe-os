@@ -31,7 +31,7 @@ session and installed systems roll forward with plain `pacman -Syu`.
   (fcitx5, Ctrl+Space) — all changeable, all installed in one pacman run
   and saved through `ewe-conf` as the new user. **Every install comes with
   all of ewe's own apps** (0.19): Web, Files, Player,
-  Viewer, Mail, Safe, Mobile, Sync, Settings and
+  Viewer, Mail, Calendar, Safe, Mobile, Sync, Settings and
   Komble — the Apps screen names them in one line; nothing to tick. The
   Apps screen then offers Komble's curated list: repo apps install with the
   system, AUR and AppImage picks wait in Komble
@@ -87,6 +87,7 @@ uses), and greetd + the live user service are enabled on top.
 | [ewe-web](https://github.com/prj786/ewe-web) | Web — the desktop's browser: Firefox's engine in ewe's window |
 | [ewe-apps](https://github.com/prj786/ewe-apps) | Files, Player and Viewer |
 | [ewe-mail](https://github.com/prj786/ewe-mail) | Mail — your mail, Gmail and any other account |
+| [ewe-calendar](https://github.com/prj786/ewe-calendar) | Calendar — your days: Nextcloud, Google and calendars on this computer |
 | [ewe-safe](https://github.com/prj786/ewe-safe) | Safe — ewe's password manager (on every new install; its bar plugin is opt-in) |
 | [ewe-mobile](https://github.com/prj786/ewe-mobile) | Mobile — your phone on this computer (on every new install; the Phone plugin is opt-in) |
 | [ewe-companion](https://github.com/prj786/ewe-companion) | Shaun — the desktop companion (opt-in, with the Shaun plugin) |

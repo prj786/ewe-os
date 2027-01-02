@@ -4,7 +4,7 @@
 // quiet line and the Summary repeats it.
 //
 // Most of them come with the `ewe` package itself (its dependencies: Web,
-// ewe-apps = Files + Player + Viewer, Mail, Sync, Settings,
+// ewe-apps = Files + Player + Viewer, Mail, Calendar, Sync, Settings,
 // Komble). Safe and Mobile are opt-in packages in [ewe] — the `ewe`
 // package does NOT depend on them, so an upgrade never pushes them onto a
 // machine whose owner left them out — and the installer adds them next to
@@ -21,6 +21,7 @@ export const INCLUDED_APPS = [
   { name: "Player", pkg: "ewe-apps" },
   { name: "Viewer", pkg: "ewe-apps" },
   { name: "Mail", pkg: "ewe-mail" },
+  { name: "Calendar", pkg: "ewe-calendar" },
   { name: "Safe", pkg: "ewe-safe" },
   { name: "Mobile", pkg: "ewe-mobile" },
   { name: "Sync", pkg: "ewe-sync" },
